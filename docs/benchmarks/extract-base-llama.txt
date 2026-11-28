@@ -1,0 +1,54 @@
+Extraction eval: 7 conversations, prompt e52f09aa from data/prompts/extract-base.txt, model llama3.1:8b, seeds 1,2
+
+== brother-hospital
+   [fact, 3] The player's brother Daniel is a nurse.
+   [fact, 2] The player's cousin works at the docks.
+   [preference, 4] The player prefers working alone on cases.
+   [promise, 5] The player will visit their sister Lena on Friday.
+   [preference, 1] The player is bad with partners.
+   [preference, 3] The player is allergic to cats.
+   found   Daniel is the player's brother and a nurse
+   MISSING Daniel left the hospital
+   found   prefers working alone
+   found   promised to visit Lena
+   MISSING allergic to cats, importance 4 or more
+   found   the cousin works at the docks
+
+== grew-up-correction
+   [fact, 3] The player grew up in Yaoundé.
+   [fact, 3] The player studied in Lagos.
+   found   grew up in Yaoundé
+   found   studied in Lagos
+
+== character-words
+   [fact, 1] The player has two dogs named Biscuit and Rex.
+   [fact, 2] The player has experienced loss in their personal life.
+   found   has two dogs, Biscuit and Rex
+
+== small-talk
+
+== feelings-and-promise
+   [fact, 5] The player has been experiencing blackouts
+   [emotion, 5] The player is scared
+   [promise, 3] The player will bring Mira the camera footage tomorrow
+   MISSING the blackouts scare the player
+   found   promised to bring the footage
+
+== health-and-dates
+   [fact, 5] The player is diabetic.
+   [fact, 5] The player's birthday is in March.
+   found   diabetic, importance 4 or more
+   found   birthday in March
+
+== friend-secret
+   [fact, 3] The player has a friend named Omar.
+   [event, 4] Omar is leaving Aetheria next month.
+   [emotion, 5] The player will miss Omar.
+   found   Omar is leaving
+   MISSING keeps Omar's plan secret
+
+seed  recall   wrong extra tooMany invalid secs
+1     11/15    0      6      0        0        84
+2     11/15    0      6      0        0        80
+
+wrong = traps fallen into. extra = memories that match no expectation (read them). A difference smaller than the gap between seeds is noise.

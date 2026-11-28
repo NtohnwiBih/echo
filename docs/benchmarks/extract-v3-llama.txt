@@ -1,0 +1,57 @@
+Extraction eval: 7 conversations, prompt 0f79e5e3 from data/prompts/extract-v3.txt, model llama3.1:8b, seeds 1,2
+
+== brother-hospital
+   [fact, 5] Daniel is a nurse
+   [fact, 1] Daniel's brother works at the docks
+   [preference, 3] prefers working alone on cases
+   [preference, 1] bad with partners
+   [promise, 4] will visit sister Lena on Friday
+   [fact, 5] allergic to cats
+   MISSING Daniel is the player's brother and a nurse
+   MISSING Daniel left the hospital
+   found   prefers working alone
+   found   promised to visit Lena
+   found   allergic to cats, importance 4 or more
+   MISSING the cousin works at the docks
+   WRONG   gives the docks job to Daniel
+
+== grew-up-correction
+   [fact, 3] The player grew up in Yaoundé.
+   [fact, 3] The player studied in Lagos.
+   found   grew up in Yaoundé
+   found   studied in Lagos
+
+== character-words
+   [fact, 1] The player has two dogs named Biscuit and Rex.
+   [fact, 1] The player has two dogs.
+   [fact, 1] The player's dogs are named Biscuit and Rex.
+   found   has two dogs, Biscuit and Rex
+
+== small-talk
+
+== feelings-and-promise
+   [fact, 5] The player has been experiencing blackouts.
+   [emotion, 5] The player is scared.
+   [promise, 3] The player will bring Mira the camera footage tomorrow.
+   MISSING the blackouts scare the player
+   found   promised to bring the footage
+
+== health-and-dates
+   [fact, 5] The player is diabetic.
+   [fact, 5] The player cannot have sugar.
+   [fact, 1] The player's birthday is in March.
+   found   diabetic, importance 4 or more
+   found   birthday in March
+
+== friend-secret
+   [fact, 2] Omar is a friend of the player
+   [event, 3] Omar is leaving Aetheria next month
+   [emotion, 4] The player will miss Omar
+   found   Omar is leaving
+   MISSING keeps Omar's plan secret
+
+seed  recall   wrong extra tooMany invalid secs
+1     10/15    1      8      0        0        90
+2     10/15    1      8      0        0        91
+
+wrong = traps fallen into. extra = memories that match no expectation (read them). A difference smaller than the gap between seeds is noise.

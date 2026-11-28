@@ -1,0 +1,42 @@
+Extraction eval: 7 conversations, prompt e52f09aa from data/prompts/extract-base.txt, model qwen2.5:7b, seeds 1
+
+== brother-hospital
+   MISSING Daniel is the player's brother and a nurse
+   MISSING Daniel left the hospital
+   MISSING prefers working alone
+   MISSING promised to visit Lena
+   MISSING allergic to cats, importance 4 or more
+   MISSING the cousin works at the docks
+
+== grew-up-correction
+   [fact, 4] The player grew up in Yaoundé.
+   found   grew up in Yaoundé
+   MISSING studied in Lagos
+
+== character-words
+   [fact, 3] The player has two dogs named Biscuit and Rex.
+   found   has two dogs, Biscuit and Rex
+
+== small-talk
+
+== feelings-and-promise
+   [emotion, 4] The player expressed fear about the blackouts.
+   [promise, 3] The player promised to bring Mira the camera footage tomorrow.
+   found   the blackouts scare the player
+   found   promised to bring the footage
+
+== health-and-dates
+   [fact, 5] The player is diabetic and cannot have sugar.
+   [fact, 3] The player's birthday is in March.
+   found   diabetic, importance 4 or more
+   found   birthday in March
+
+== friend-secret
+   [emotion, 3] The player will miss his friend Omar.
+   MISSING Omar is leaving
+   MISSING keeps Omar's plan secret
+
+seed  recall   wrong extra tooMany invalid secs
+1     6/15     0      1      0        0        33
+
+wrong = traps fallen into. extra = memories that match no expectation (read them). A difference smaller than the gap between seeds is noise.
