@@ -98,6 +98,15 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Evidence (scenario D, 5 seeds):** the newcomer role note made replies about 40% longer (48 [45-50] to 68 [64-72] words), changed tone (welcoming, warm goodbye, no accusations in the replies I could see), and left questions and blocking unchanged.
 **Next:** shorten replies by stopping generation after a set number of sentences (also saves time), and persist the path state.
 
+## 017: Reply length enforced in code
+**Evidence:** replies averaged 68 words and 12-13 s in the live chat although the prompt asks for 2 to 4 short sentences.
+**Decision:** a streaming sentence limiter cuts the reply after three sentences and stops reading, which closes the stream so Ollama stops generating. Ellipses, decimals and action text are not counted as sentence ends. **Result:** (add the new reply times)
+
+## 018: Extraction needs an eval, because a wrong memory costs more than a missing one
+**Evidence:** extract:smoke with prompt v3 on llama3.1:8b scored 4/6 and wrote one wrong memory ("Daniel's brother works at the docks": the cousin works at the docks, and the player is Daniel's brother). It also missed the hospital event, dropped the brother relationship from "Daniel is a nurse", and ignored the "start with The player" format. The earlier prompt scored 6/6 on the same conversation, but several things changed at once (two added sentences, user to player, schema from Zod, context size).
+**Decision:** score extraction on seven conversations with planted facts and traps, over several seeds, comparing prompt variants. Precision first.
+**Result:** (add the two summaries)
+
 ---
 
 ## Benchmarks
