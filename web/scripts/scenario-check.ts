@@ -21,6 +21,7 @@ import { buildMessages, buildStableSystemPrompt } from "../src/lib/prompt";
 import { promptHash } from "../src/lib/prompt-hash";
 import { retrievalQuery } from "@/lib/chat/retrieval-query";
 import { limitActions } from "@/lib/chat/actions";
+import { limitSentences } from "@/lib/chat/sentences";
 
 /**
  * Replays a scripted player against a character, once per seed, and reports
@@ -133,7 +134,7 @@ async function main() {
         reply += piece;
       }
 
-      if (!flags.has("--raw")) reply = limitActions(reply, 1);
+      if (!flags.has("--raw")) reply = limitSentences(limitActions(reply, 1), 3);
 
       if (show) {
         const ids = (list: typeof world) =>

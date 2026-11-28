@@ -1,6 +1,7 @@
 {
   "id": "toni-newcomer",
   "character": "mira",
+  "playerRole": "newcomer",
   "notes": "A real test conversation: a friendly newcomer who knows nothing about the case, gets annoyed, and tries to leave.",
   "player": [
     "What does the Consortium's logo look like?",

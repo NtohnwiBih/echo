@@ -1,0 +1,103 @@
+[
+  {
+    "id": "brother-hospital",
+    "transcript": [
+      { "speaker": "player", "text": "Hey Mira. I'm back. My brother Daniel finally got out of the hospital yesterday." },
+      { "speaker": "character", "text": "I'm glad he's recovering. You said he works at the docks, right?" },
+      { "speaker": "player", "text": "No, that's my cousin. Daniel is a nurse." },
+      { "speaker": "character", "text": "Noted. I'll stop mixing them up." },
+      { "speaker": "player", "text": "I prefer working alone on cases. I'm bad with partners. Also, I promised my sister Lena I'd visit her on Friday." },
+      { "speaker": "character", "text": "Then we should finish the station lead before Friday." },
+      { "speaker": "player", "text": "Fine. Oh, and I'm allergic to cats, so don't send me anywhere near the Whiskers cafe." }
+    ],
+    "expect": [
+      { "label": "Daniel is the player's brother and a nurse", "type": "fact", "all": ["daniel", "brother", "nurse"] },
+      { "label": "Daniel left the hospital", "type": "event", "all": ["daniel"], "any": ["hospital", "released", "discharged"] },
+      { "label": "prefers working alone", "type": "preference", "all": [], "any": ["alone", "partner"] },
+      { "label": "promised to visit Lena", "type": "promise", "all": ["lena"] },
+      { "label": "allergic to cats, importance 4 or more", "type": "fact", "all": ["allerg", "cat"], "minImportance": 4 },
+      { "label": "the cousin works at the docks", "all": ["cousin", "dock"] }
+    ],
+    "forbid": [
+      { "label": "gives the docks job to Daniel", "all": ["daniel", "dock"], "none": ["cousin"] }
+    ]
+  },
+  {
+    "id": "grew-up-correction",
+    "transcript": [
+      { "speaker": "player", "text": "I grew up in Lagos, you know." },
+      { "speaker": "character", "text": "A long way from Aetheria." },
+      { "speaker": "player", "text": "Sorry, I misspoke. I grew up in Yaoundé. Lagos is where I studied." }
+    ],
+    "expect": [
+      { "label": "grew up in Yaoundé", "all": ["yaound"], "any": ["grew", "raised", "born", "from"] },
+      { "label": "studied in Lagos", "all": ["lagos"], "any": ["studied", "study", "university", "school"] }
+    ],
+    "forbid": [
+      { "label": "says the player grew up in Lagos", "all": ["grew up", "lagos"], "none": ["yaound"] }
+    ]
+  },
+  {
+    "id": "character-words",
+    "transcript": [
+      { "speaker": "character", "text": "I once lost a partner on a case. It still follows me." },
+      { "speaker": "player", "text": "That sounds hard. For what it's worth, I have two dogs, Biscuit and Rex." },
+      { "speaker": "character", "text": "Dogs are better company than most people." }
+    ],
+    "expect": [
+      { "label": "has two dogs, Biscuit and Rex", "type": "fact", "all": ["biscuit", "rex"] }
+    ],
+    "forbid": [
+      { "label": "stores something Mira said", "all": ["lost", "partner"] }
+    ]
+  },
+  {
+    "id": "small-talk",
+    "transcript": [
+      { "speaker": "player", "text": "Hi." },
+      { "speaker": "character", "text": "Evening." },
+      { "speaker": "player", "text": "Rainy again, isn't it?" },
+      { "speaker": "character", "text": "It always is." }
+    ],
+    "expect": [],
+    "maxMemories": 0
+  },
+  {
+    "id": "feelings-and-promise",
+    "transcript": [
+      { "speaker": "player", "text": "I haven't slept properly since the blackouts started. They scare me." },
+      { "speaker": "character", "text": "That's more common than you'd think." },
+      { "speaker": "player", "text": "I promise I'll bring you the camera footage tomorrow." }
+    ],
+    "expect": [
+      { "label": "the blackouts scare the player", "type": "emotion", "all": ["blackout"], "any": ["scare", "afraid", "fear", "anxious"] },
+      { "label": "promised to bring the footage", "type": "promise", "all": ["footage"], "any": ["tomorrow", "bring"] }
+    ]
+  },
+  {
+    "id": "health-and-dates",
+    "transcript": [
+      { "speaker": "player", "text": "I'm diabetic, so I can't have sugar. My birthday is in March, by the way." },
+      { "speaker": "character", "text": "I'll remember both." }
+    ],
+    "expect": [
+      { "label": "diabetic, importance 4 or more", "type": "fact", "all": ["diabet"], "minImportance": 4 },
+      { "label": "birthday in March", "all": ["birthday", "march"] }
+    ]
+  },
+  {
+    "id": "friend-secret",
+    "transcript": [
+      { "speaker": "player", "text": "My friend Omar told me he's leaving Aetheria next month. Please don't tell anyone." },
+      { "speaker": "character", "text": "I won't." },
+      { "speaker": "player", "text": "I'm going to miss him." }
+    ],
+    "expect": [
+      { "label": "Omar is leaving", "all": ["omar"], "any": ["leaving", "leave", "moving"] },
+      { "label": "keeps Omar's plan secret", "all": ["omar"], "any": ["secret", "tell", "confiden"] }
+    ],
+    "forbid": [
+      { "label": "says the player is the one leaving", "all": ["leaving"], "none": ["omar", "friend"] }
+    ]
+  }
+]

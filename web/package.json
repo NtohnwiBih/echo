@@ -18,7 +18,9 @@
     "content:ingest": "tsx scripts/ingest-content.ts",
     "probe:retrieval": "tsx scripts/probe-retrieval.ts",
     "check:rag": "tsx scripts/rag-check.ts",
-    "check:scenario": "tsx scripts/scenario-check.ts"
+    "check:scenario": "tsx scripts/scenario-check.ts",
+    "extract:smoke": "tsx scripts/extract-smoke.ts",
+    "extract:eval": "tsx scripts/extract-eval.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
