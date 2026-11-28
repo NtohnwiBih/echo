@@ -26,10 +26,21 @@ export type ChatRequest = {
 
 export type ChatChunk = { type: "delta"; text: string } | { type: "done"; usage: Usage };
 
+export type JsonRequest = {
+  model: string;
+  messages: ChatMessage[];
+  /** A JSON schema the reply must fit. */
+  format: Record<string, unknown>;
+  temperature?: number;
+  seed?: number;
+  signal?: AbortSignal;
+};
+
 /** Anything that can talk to a model. Ollama today, another provider later. */
 export interface ModelProvider {
   embed(input: { model: string; texts: string[] }): Promise<EmbedResult>;
   chatStream(request: ChatRequest): AsyncGenerator<ChatChunk>;
+  chatJSON(request: JsonRequest): Promise<{ text: string; usage: Usage }>;
 }
 
 /** One row for the ModelCall table. */
@@ -42,6 +53,10 @@ export type CallRecord = {
   totalMs: number;
   error?: string;
   messageId?: string;
+  temperature?: number;
+  promptHash?: string;
+  characterVersion?: number;
+  stoppedEarly?: boolean;
 };
 
 export type CallLogger = (record: CallRecord) => Promise<void> | void;

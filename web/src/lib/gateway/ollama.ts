@@ -85,5 +85,36 @@ export function createOllamaProvider({
         }
       }
     },
+
+    async chatJSON({ model, messages, format, temperature, seed, signal }) {
+      const res = await fetch(`${baseUrl}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages,
+          stream: false,
+          format,
+          keep_alive: keepAlive,
+          options: { num_ctx: numCtx, temperature, seed },
+        }),
+        signal,
+      });
+      if (!res.ok) {
+        throw new Error(`Ollama chat failed: ${res.status} ${await res.text()}`);
+      }
+      const json = (await res.json()) as {
+        message?: { content?: string };
+        prompt_eval_count?: number;
+        eval_count?: number;
+      };
+      return {
+        text: json.message?.content ?? "",
+        usage: {
+          promptTokens: json.prompt_eval_count,
+          completionTokens: json.eval_count,
+        },
+      };
+    },
   };
 }

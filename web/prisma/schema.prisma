@@ -69,6 +69,10 @@ model ModelCall {
   messageId        String?
   createdAt        DateTime @default(now())
   message          Message? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  temperature      Float?
+  promptHash       String?
+  characterVersion Int?
+  stoppedEarly     Boolean  @default(false)
 
   @@index([task, createdAt])
 }

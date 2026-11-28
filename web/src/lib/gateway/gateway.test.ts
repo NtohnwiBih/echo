@@ -1,6 +1,14 @@
+import { z } from "zod";
 import { describe, it, expect, vi } from "vitest";
-import { createGateway } from "./gateway";
-import type { CallRecord, ChatChunk, ChatRequest, GatewayConfig, ModelProvider } from "./types";
+import { createGateway, ExtractError } from "./gateway";
+import type {
+  CallRecord,
+  ChatChunk,
+  ChatRequest,
+  GatewayConfig,
+  JsonRequest,
+  ModelProvider,
+} from "./types";
 
 const config: GatewayConfig = {
   models: { chat: "chat-model", extract: "extract-model", embed: "embed-model" },
@@ -25,6 +33,12 @@ function makeProvider(overrides: Partial<ModelProvider> = {}) {
       yield { type: "delta", text: "lo" };
       yield { type: "done", usage: { promptTokens: 12, completionTokens: 2 } };
     },
+    async chatJSON() {
+      return {
+        text: "",
+        usage: {},
+      };
+    },
     ...overrides,
   };
   return { provider, embedInputs, chatRequests };
@@ -39,6 +53,18 @@ function setup(overrides?: Partial<ModelProvider>) {
     config,
   });
   return { gateway, records, ...made };
+}
+
+function jsonProvider(outputs: string[]) {
+  const requests: JsonRequest[] = [];
+  const provider: ModelProvider = {
+    ...makeProvider().provider,
+    async chatJSON(request) {
+      requests.push(request);
+      return { text: outputs.shift() ?? "", usage: { promptTokens: 5, completionTokens: 3 } };
+    },
+  };
+  return { provider, requests };
 }
 
 async function collect(stream: AsyncIterable<string>) {
@@ -154,5 +180,93 @@ describe("gateway.generate", () => {
     }
     expect(records).toHaveLength(1);
     expect(records[0].error).toBeUndefined();
+  });
+
+  it("records the temperature, prompt hash and character version", async () => {
+    const { gateway, records } = setup();
+    await collect(
+      gateway.generate({ messages, context: { promptHash: "abc12345", characterVersion: 7 } }),
+    );
+    expect(records[0]).toMatchObject({
+      temperature: 0.5,
+      promptHash: "abc12345",
+      characterVersion: 7,
+      stoppedEarly: false,
+    });
+  });
+
+  it("marks a reply the caller stopped reading, with an estimated length", async () => {
+    const { gateway, records } = setup();
+    for await (const piece of gateway.generate({ messages })) {
+      void piece;
+      break;
+    }
+    expect(records[0]).toMatchObject({ stoppedEarly: true, completionTokens: 1 });
+  });
+});
+
+describe("gateway.extractJSON", () => {
+  const schema = z.object({ items: z.array(z.string()) });
+  const messages = [{ role: "user" as const, content: "List things" }];
+
+  function setup(outputs: string[]) {
+    const { provider, requests } = jsonProvider(outputs);
+    const records: CallRecord[] = [];
+    const gateway = createGateway({ provider, log: (r) => void records.push(r), config });
+    return { gateway, requests, records };
+  }
+
+  it("returns the parsed value when the reply is valid", async () => {
+    const { gateway } = setup(['{"items":["a","b"]}']);
+    expect(await gateway.extractJSON({ schema, messages })).toEqual({ items: ["a", "b"] });
+  });
+
+  it("sends the schema to the model, with the extraction model and temperature zero", async () => {
+    const { gateway, requests } = setup(['{"items":[]}']);
+    await gateway.extractJSON({ schema, messages });
+    expect(requests[0].format).toHaveProperty("properties");
+    expect(requests[0]).toMatchObject({ model: "extract-model", temperature: 0 });
+  });
+
+  it("retries once when the reply is not JSON, telling the model what was wrong", async () => {
+    const { gateway, requests, records } = setup(["not json", '{"items":["a"]}']);
+    expect(await gateway.extractJSON({ schema, messages })).toEqual({ items: ["a"] });
+    expect(requests).toHaveLength(2);
+    expect(requests[1].messages[requests[1].messages.length - 1].content).toContain(
+      "not valid JSON",
+    );
+    expect(records).toHaveLength(2);
+    expect(records[0].error).toContain("invalid output");
+    expect(records[1].error).toBeUndefined();
+  });
+
+  it("retries when the JSON does not fit the schema", async () => {
+    const { gateway, requests } = setup(['{"items":"a"}', '{"items":["a"]}']);
+    await gateway.extractJSON({ schema, messages });
+    expect(requests[1].messages[requests[1].messages.length - 1].content).toContain("items");
+  });
+
+  it("gives up after the retries and says how many attempts it made", async () => {
+    const { gateway, records } = setup(["x", "y"]);
+    const failure = await gateway.extractJSON({ schema, messages }).catch((e: unknown) => e);
+    expect(failure).toBeInstanceOf(ExtractError);
+    expect((failure as ExtractError).attempts).toBe(2);
+    expect(records).toHaveLength(2);
+  });
+
+  it("logs the error and rethrows when the model cannot be reached", async () => {
+    const records: CallRecord[] = [];
+    const gateway = createGateway({
+      provider: {
+        ...makeProvider().provider,
+        chatJSON: async () => {
+          throw new Error("offline");
+        },
+      },
+      log: (r) => void records.push(r),
+      config,
+    });
+    await expect(gateway.extractJSON({ schema, messages })).rejects.toThrow("offline");
+    expect(records[0]).toMatchObject({ task: "extract", error: "offline" });
   });
 });

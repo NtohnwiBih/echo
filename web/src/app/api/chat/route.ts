@@ -6,10 +6,12 @@ import { chatQueue, gateway } from "@/lib/chat/instances";
 import { getCharacterBySlug } from "@/lib/characters";
 import { retrieveFacts } from "@/lib/content/retrieve";
 import { prisma } from "@/lib/prisma";
-import { buildMessages } from "@/lib/prompt";
+import { buildMessages, buildStableSystemPrompt } from "@/lib/prompt";
 import { buildSceneNotes, detectStance } from "@/lib/chat/stance";
 import { retrievalQuery } from "@/lib/chat/retrieval-query";
 import { createActionLimiter } from "@/lib/chat/actions";
+import { createSentenceLimiter } from "@/lib/chat/sentences";
+import { promptHash } from "@/lib/prompt-hash";
 
 const bodySchema = z.object({
   character: z.string().min(1),
@@ -74,7 +76,8 @@ export async function POST(request: Request) {
           send({ type: "start", conversationId, messageId: assistant.id });
 
           try {
-            const limiter = createActionLimiter(1);
+            const actionLimiter = createActionLimiter(1);
+            const sentenceLimiter = createSentenceLimiter(3);
             for await (const piece of gateway.generate({
               messages: buildMessages({
                 character,
@@ -89,11 +92,17 @@ export async function POST(request: Request) {
               }),
               messageId: assistant.id,
               signal: request.signal,
+              context: {
+                promptHash: promptHash(buildStableSystemPrompt(character)),
+                characterVersion: character.version,
+              },
             })) {
-              const clean = limiter.push(piece);
-              if (!clean) continue;
-              reply += clean;
-              send({ type: "delta", text: clean });
+              const { text, done } = sentenceLimiter.push(actionLimiter.push(piece));
+              if (text) {
+                reply += text;
+                send({ type: "delta", text });
+              }
+              if (done) break; // leaving the loop closes the stream, so Ollama stops generating
             }
           } finally {
             // Saves the whole reply, or whatever arrived if the stream broke.
