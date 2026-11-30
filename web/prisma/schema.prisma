@@ -16,6 +16,7 @@ model User {
   id            String         @id @default(cuid())
   createdAt     DateTime       @default(now())
   conversations Conversation[]
+  memories      Memory[]
 }
 
 model Character {
@@ -26,16 +27,19 @@ model Character {
   createdAt     DateTime       @default(now())
   conversations Conversation[]
   version       Int            @default(1)
+  memories      Memory[]
 }
 
 model Conversation {
-  id          String    @id @default(cuid())
-  userId      String
-  characterId String
-  createdAt   DateTime  @default(now())
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  character   Character @relation(fields: [characterId], references: [id])
-  messages    Message[]
+  id               String    @id @default(cuid())
+  userId           String
+  characterId      String
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character        Character @relation(fields: [characterId], references: [id])
+  messages         Message[]
+  memories         Memory[]
+  extractedThrough DateTime?
 
   @@index([userId, characterId])
 }
@@ -93,4 +97,27 @@ model WorldFact {
   createdAt   DateTime                     @default(now())
 
   @@index([docId])
+}
+
+model Memory {
+  id                   String                       @id @default(cuid())
+  userId               String
+  characterId          String
+  conversationId       String?
+  type                 String
+  content              String
+  importance           Int
+  status               String                       @default("active")
+  supersededById       String?
+  extractPromptVersion Int
+  embedModel           String
+  embedding            Unsupported("vector(1024)")?
+  createdAt            DateTime                     @default(now())
+  updatedAt            DateTime                     @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character    Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, characterId, status])
 }

@@ -103,9 +103,11 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decision:** a streaming sentence limiter cuts the reply after three sentences and stops reading, which closes the stream so Ollama stops generating. Ellipses, decimals and action text are not counted as sentence ends. **Result:** (add the new reply times)
 
 ## 018: Extraction needs an eval, because a wrong memory costs more than a missing one
-**Evidence:** extract:smoke with prompt v3 on llama3.1:8b scored 4/6 and wrote one wrong memory ("Daniel's brother works at the docks": the cousin works at the docks, and the player is Daniel's brother). It also missed the hospital event, dropped the brother relationship from "Daniel is a nurse", and ignored the "start with The player" format. The earlier prompt scored 6/6 on the same conversation, but several things changed at once (two added sentences, user to player, schema from Zod, context size).
-**Decision:** score extraction on seven conversations with planted facts and traps, over several seeds, comparing prompt variants. Precision first.
-**Result:** (add the two summaries)
+**Evidence:** extract:smoke with prompt v3 scored 4/6 and wrote one wrong memory ("Daniel's brother works at the docks": the cousin works there and the player is Daniel's brother). Extraction eval (7 conversations, 15 planted facts, llama3.1:8b): base prompt 11/15, 0 wrong, 6 extras; v3 10/15, 1 wrong, 8 extras. Two seeds gave identical results at temperature 0. Neither prompt met the bar (13/15, 0 wrong).
+**Decision:** the base prompt is the default; the extraction prompt and model stay replaceable and are tested by this eval. Build the pipeline now.
+
+## 019: Memory pipeline, slice 1
+**Decision:** a quiet-time job (five minutes) reads each conversation's new messages, extracts memories, saves each with its embedding in one transaction, skips near-duplicates (similarity 0.9, provisional) among that user's memories of that character, and moves its position marker only on success, so it is safe to repeat. Memory status is active, superseded or deleted. It is a plain function now and will be scheduled by Temporal later.
 
 ---
 

@@ -20,7 +20,9 @@
     "check:rag": "tsx scripts/rag-check.ts",
     "check:scenario": "tsx scripts/scenario-check.ts",
     "extract:smoke": "tsx scripts/extract-smoke.ts",
-    "extract:eval": "tsx scripts/extract-eval.ts"
+    "extract:eval": "tsx scripts/extract-eval.ts",
+    "memory:extract": "tsx scripts/memory-extract.ts",
+    "check:replies": "tsx scripts/reply-flags.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
