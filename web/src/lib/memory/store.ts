@@ -79,6 +79,7 @@ export async function saveMemories({
           type: memory.type,
           content: memory.content,
           importance: memory.importance,
+          evidence: memory.evidence,
           extractPromptVersion: promptVersion,
           embedModel,
         },

@@ -112,6 +112,7 @@ model Memory {
   extractPromptVersion Int
   embedModel           String
   embedding            Unsupported("vector(1024)")?
+  evidence             String?
   createdAt            DateTime                     @default(now())
   updatedAt            DateTime                     @updatedAt
 
