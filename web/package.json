@@ -22,7 +22,8 @@
     "extract:smoke": "tsx scripts/extract-smoke.ts",
     "extract:eval": "tsx scripts/extract-eval.ts",
     "memory:extract": "tsx scripts/memory-extract.ts",
-    "check:replies": "tsx scripts/reply-flags.ts"
+    "check:replies": "tsx scripts/reply-flags.ts",
+    "verify:eval": "tsx scripts/verify-eval.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

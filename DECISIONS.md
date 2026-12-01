@@ -109,6 +109,16 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 ## 019: Memory pipeline, slice 1
 **Decision:** a quiet-time job (five minutes) reads each conversation's new messages, extracts memories, saves each with its embedding in one transaction, skips near-duplicates (similarity 0.9, provisional) among that user's memories of that character, and moves its position marker only on success, so it is safe to repeat. Memory status is active, superseded or deleted. It is a plain function now and will be scheduled by Temporal later.
 
+## 020: A memory must carry a quote the player really wrote
+**Evidence:** reading 12 of 57 stored memories from real chats: duplicates that slipped past the 0.9 threshold, a wrong type (a need stored as a promise), and memories nothing in the pasted conversation supports (a made-up age, job and character name).
+**Decision:** extraction returns an `evidence` quote; code drops any memory whose quote is not in the player's words or whose names and numbers the player did not say (world names from the content are allowed). The quote is stored, so the memory page can show why it exists. Misreadings with a real quote still pass; the extraction eval measures them.
+**Result:** (add the eval summary and the re-extraction result)
+
+## 021: A real quote does not prove support; importance moves into code
+**Evidence:** re-extraction of real chats: 8 of 15 memories correct. Wrong ones carried real quotes that did not support them ("prefers a quiet place" from "Great see you in the evening"; "prefers 6PM" from "So 6PM then??"; "frustrated" from the joke "girl chill"). Seven of 15 were rated importance 5 by the model. The age and job I suspected were invented were in fact real, and grounding correctly kept them.
+**Decision:** a second model check asks whether the quote supports the memory, measured on 17 labelled cases first (agreement and kappa). Importance is calibrated by rules (health 5, names and family 4, promises 4, job and age 3, moods 2 unless a fear, temporary states capped at 2) and memories under 3 are not stored.
+**Result:** (add the verify:eval summary and the re-extraction)
+
 ---
 
 ## Benchmarks

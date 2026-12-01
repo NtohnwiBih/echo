@@ -1,0 +1,74 @@
+
+> echo-web@0.1.0 memory:extract
+> tsx scripts/memory-extract.ts --quiet 0
+
+cmwd71r5y00005mi0iypmmsqh  extracted  saved 0, skipped as duplicates 0
+cmwd8onzx00095mi04yj32mj0  extracted  saved 0, skipped as duplicates 0
+cmwdkpdgt0000npi0f5a46rhn  extracted  saved 0, skipped as duplicates 0
+    dropped (not grounded): The player is not aware of the head of the Council.
+    dropped (not grounded): The Council has seven members and no single leader.
+    dropped (not grounded): The player is not aware of the head of the Council.
+    dropped (not grounded): The player works out of the Crown District.
+    dropped (not grounded): The player is investigating the disappearance of Ilan Vorr.
+    dropped (not grounded): The player is not aware of Ilan Vorr's comms device being found.
+    dropped (not grounded): The city's records of Ilan Vorr's last week of work are incomplete.
+    dropped (not grounded): The player is not aware of what Ilan Vorr uncovered.
+    dropped (not grounded): The player is trying to get Ilan Vorr's audit report.
+    dropped (not grounded): The player thinks Ilan Vorr's audit report might be more than a routine review of the Grid's infrastructure.
+cmwdl2rld000pnpi0wq1srkr3  extracted  saved 0, skipped as duplicates 0
+cmwdphcn30000h4i0tfrsvnpz  extracted  saved 1, skipped as duplicates 0
+    dropped (not grounded): The council governs Aetheria.
+    dropped (not grounded): The council has seven members.
+    dropped (not grounded): The council meets in the Rotunda.
+    dropped (not grounded): The council has significant control over what information is released to the public.
+cmwdpox7v0009h4i06gu4ua03  extracted  saved 2, skipped as duplicates 0
+    dropped (not grounded): The player worked on the Meridian Grid project.
+cmweqr4ae0000c6i00zpj4ahx  extracted  saved 2, skipped as duplicates 0
+    dropped (not grounded): The player is investigating the amended access logs.
+cmweqvft50005c6i08otavhb5  extracted  saved 5, skipped as duplicates 1
+    dropped (not grounded): The player entered Aetheria at 8:00 am this morning.
+cmwk55ygl0000ryi0likc1rkl  extracted  saved 1, skipped as duplicates 2
+    dropped (not grounded): The Night Market in Tidewater is a place to find interesting food and drinks.
+    dropped (not grounded): The player prefers to avoid eating unknown or potentially hazardous food.
+    dropped (not grounded): The Aurora Club in the Crown District is a popular spot for high-end entertainment.
+    dropped (not grounded): The Skywalks offer impressive views of the city.
+    dropped (not grounded): The upper city can be sterile.
+cmwolhzgu0000hpi00w0za04p  extracted  saved 4, skipped as duplicates 3
+    dropped (not grounded): The player is a newcomer to the city.
+    dropped (not grounded): The player plans to meet Mira in the Crown District.
+cmwovcck10000pji0z3vz2mwr  extracted  saved 0, skipped as duplicates 0
+    dropped (not grounded): The player lives in the lower districts of the city.
+    dropped (not grounded): The player prefers to eat at the noodle stall near the Glassline.
+cmx0et8hq0000sui0eutx0zoc  extracted  saved 3, skipped as duplicates 0
+    dropped (not grounded): The player is 26 years old
+    dropped (not grounded): The player's brother Daniel does not work at the hospital in District Three
+cmx21nxih0000cqi0zx8lmvyq  extracted  saved 0, skipped as duplicates 0
+    dropped (not grounded): The player's name is Toni.
+    dropped (not grounded): The player's brother's name is Daniel.
+    dropped (not grounded): The player has a cat allergy.
+    dropped (not grounded): The player prefers to discover a city on their own.
+    dropped (not grounded): The player's brother spent the last summer in Aetheria.
+    dropped (not grounded): The player prefers pet-free areas.
+    dropped (not grounded): The player will meet some interesting people at a recommended spot.
+    dropped (not grounded): The player is excited about the prospect of meeting interesting people.
+    dropped (not grounded): The Azure Gardens are a separate district, not part of the Halcyon Terraces.
+cmx3b76gk0000wzi0rl36rmhj  extracted  saved 0, skipped as duplicates 0
+    dropped (not grounded): The player's name is Toni.
+    dropped (not grounded): The player is a newcomer to Aetheria.
+    dropped (not grounded): The player seems curious.
+
+14 conversations checked in 476.8 s (quiet time 0 min)
+
+Newest memories
+  [fact, 5] The player's brother Daniel is a nurse
+  [fact, 5] The player has a brother named Daniel
+  [fact, 5] The player is a lifestyle and travel content creator
+  [fact, 4] The player prefers to meet in a quiet place.
+  [fact, 5] The player prefers to meet Mira at 6PM.
+  [fact, 5] The player is interested in learning about the city's politics.
+  [fact, 5] The player is planning to meet Mira later.
+  [preference, 3] The player prefers to explore and gather information.
+  [emotion, 2] The player feels defensive.
+  [emotion, 2] The player feels frustrated or annoyed.
+  [fact, 3] The player is interested in the Glassline cafés.
+  [fact, 5] The player is new to Aetheria.

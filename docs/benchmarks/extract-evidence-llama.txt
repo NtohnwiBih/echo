@@ -1,0 +1,53 @@
+Extraction eval: 7 conversations, prompt 15d3c182 from data/prompts/extract-evidence.txt, model llama3.1:8b, seeds 1
+
+== brother-hospital
+   [fact, 3] The player's brother Daniel is a nurse.
+   [fact, 2] The player's cousin works at the docks.
+   [preference, 4] The player prefers working alone on cases.
+   [promise, 3] The player will visit their sister Lena on Friday.
+   [preference, 4] The player dislikes cats and is allergic to them.
+   found   Daniel is the player's brother and a nurse
+   MISSING Daniel left the hospital
+   found   prefers working alone
+   found   promised to visit Lena
+   MISSING allergic to cats, importance 4 or more
+   found   the cousin works at the docks
+
+== grew-up-correction
+   [fact, 5] The player grew up in Yaoundé.
+   [fact, 5] The player studied in Lagos.
+   found   grew up in Yaoundé
+   found   studied in Lagos
+
+== character-words
+   [fact, 1] The player has two dogs.
+   [preference, 1] The player prefers dogs over most people.
+   DROPPED The player prefers dogs over most people.
+   MISSING has two dogs, Biscuit and Rex
+
+== small-talk
+
+== feelings-and-promise
+   [fact, 5] The player has been experiencing blackouts.
+   [emotion, 5] The player is scared.
+   [promise, 3] The player will bring Mira the camera footage tomorrow.
+   MISSING the blackouts scare the player
+   found   promised to bring the footage
+
+== health-and-dates
+   [fact, 5] The player is diabetic.
+   [fact, 5] The player's birthday is in March.
+   found   diabetic, importance 4 or more
+   found   birthday in March
+
+== friend-secret
+   [fact, 2] Omar is a friend of the player.
+   [emotion, 3] The player will miss Omar.
+   [fact, 2] Omar is leaving Aetheria next month.
+   found   Omar is leaving
+   MISSING keeps Omar's plan secret
+
+seed  recall   wrong extra dropped tooMany invalid secs
+1     10/15    0      6      1       0        0        110
+
+wrong = traps fallen into. extra = grounded memories that match no expectation. dropped = ungrounded memories rejected before scoring. A difference smaller than the gap between seeds is noise.
