@@ -11,6 +11,7 @@ import {
 } from "../src/lib/memory/extract-prompt";
 import { MEMORY_TYPES, extractedMemorySchema } from "../src/lib/memory/schema";
 import { scoreExtraction } from "../src/lib/memory/score";
+import { splitGrounded } from "../src/lib/memory/grounding";
 import { promptHash } from "../src/lib/prompt-hash";
 
 /**
@@ -94,6 +95,7 @@ async function main() {
     let extra = 0;
     let tooMany = 0;
     let invalid = 0;
+    let dropped = 0;
     const started = performance.now();
 
     for (const scenario of scenarios) {
@@ -109,13 +111,21 @@ async function main() {
             template,
           }),
         });
-        const score = scoreExtraction(
+        const playerTexts = scenario.transcript
+          .filter((l) => l.speaker === "player")
+          .map((l) => l.text);
+        const { grounded, ungrounded } = splitGrounded(
           memories,
+          playerTexts,
+          new Set(["Mira", "Aetheria"]),
+        );
+        dropped += ungrounded.length;
+        const score = scoreExtraction(
+          grounded,
           scenario.expect,
           scenario.forbid,
           scenario.maxMemories,
         );
-
         found += score.found.filter((f) => f.ok).length;
         wrong += score.wrong.length;
         extra += score.unmatched;
@@ -124,6 +134,9 @@ async function main() {
         if (show) {
           console.log(`== ${scenario.id}`);
           for (const m of memories) console.log(`   [${m.type}, ${m.importance}] ${m.content}`);
+          for (const m of ungrounded) {
+            console.log(`   DROPPED ${m.content}`);
+          }
           for (const f of score.found) console.log(`   ${f.ok ? "found  " : "MISSING"} ${f.label}`);
           for (const w of score.wrong) console.log(`   WRONG   ${w}`);
           if (score.tooMany) console.log("   TOO MANY memories for small talk");
@@ -139,14 +152,14 @@ async function main() {
 
     const secs = ((performance.now() - started) / 1000).toFixed(0);
     rows.push(
-      `${String(seed).padEnd(6)}${`${found}/${totalExpected}`.padEnd(9)}${String(wrong).padEnd(7)}${String(extra).padEnd(7)}${String(tooMany).padEnd(9)}${String(invalid).padEnd(9)}${secs}`,
+      `${String(seed).padEnd(6)}${`${found}/${totalExpected}`.padEnd(9)}${String(wrong).padEnd(7)}${String(extra).padEnd(7)}${String(dropped).padEnd(8)}${String(tooMany).padEnd(9)}${String(invalid).padEnd(9)}${secs}`,
     );
   }
 
-  console.log("seed  recall   wrong extra tooMany invalid secs");
+  console.log("seed  recall   wrong extra dropped tooMany invalid secs");
   for (const row of rows) console.log(row);
   console.log(
-    "\nwrong = traps fallen into. extra = memories that match no expectation (read them). A difference smaller than the gap between seeds is noise.",
+    "\nwrong = traps fallen into. extra = grounded memories that match no expectation. dropped = ungrounded memories rejected before scoring. A difference smaller than the gap between seeds is noise.",
   );
 }
 
