@@ -3,28 +3,32 @@ import { buildExtractionMessages } from "./extract-prompt";
 import { extractedMemorySchema } from "./schema";
 
 describe("extractedMemorySchema", () => {
+  const valid = {
+    type: "promise",
+    content: "The player promised to visit Lena on Friday.",
+    importance: 5,
+    evidence: "I promised my sister Lena I'd visit her on Friday",
+  };
+
   it("accepts a valid memory", () => {
-    const result = extractedMemorySchema.safeParse({
-      memories: [
-        { type: "promise", content: "The player promised to visit Lena on Friday.", importance: 5 },
-      ],
-    });
-    expect(result.success).toBe(true);
+    expect(extractedMemorySchema.safeParse({ memories: [valid] }).success).toBe(true);
+  });
+
+  it("rejects a memory with no evidence", () => {
+    expect(
+      extractedMemorySchema.safeParse({ memories: [{ ...valid, evidence: undefined }] }).success,
+    ).toBe(false);
   });
 
   it("rejects an unknown type", () => {
     expect(
-      extractedMemorySchema.safeParse({
-        memories: [{ type: "rumour", content: "Something odd happened.", importance: 3 }],
-      }).success,
+      extractedMemorySchema.safeParse({ memories: [{ ...valid, type: "rumour" }] }).success,
     ).toBe(false);
   });
 
   it("rejects an importance outside one to five", () => {
     expect(
-      extractedMemorySchema.safeParse({
-        memories: [{ type: "fact", content: "The player has a brother.", importance: 9 }],
-      }).success,
+      extractedMemorySchema.safeParse({ memories: [{ ...valid, importance: 9 }] }).success,
     ).toBe(false);
   });
 

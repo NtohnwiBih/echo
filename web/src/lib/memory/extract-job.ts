@@ -5,6 +5,9 @@ import { buildExtractionMessages, EXTRACTION_PROMPT_VERSION } from "./extract-pr
 import { isQuiet, newMessages, toTranscript, type StoredMessage } from "./pending";
 import { extractedMemorySchema } from "./schema";
 import { saveMemories } from "./store";
+import { splitGrounded } from "./grounding";
+import { calibrateImportance, worthKeeping } from "./importance";
+import { verifyMemory } from "./verify";
 
 export type JobRow = {
   conversationId: string;
@@ -12,6 +15,7 @@ export type JobRow = {
   saved: number;
   skipped: number;
   detail?: string;
+  dropped: string[];
 };
 
 /**
@@ -24,11 +28,13 @@ export async function extractPending({
   gateway,
   quietMinutes = 5,
   now = new Date(),
+  allowedNames,
 }: {
   prisma: PrismaClient;
   gateway: Gateway;
   quietMinutes?: number;
   now?: Date;
+  allowedNames?: Set<string>;
 }): Promise<JobRow[]> {
   const conversations = await prisma.conversation.findMany({
     include: {
@@ -49,7 +55,12 @@ export async function extractPending({
       createdAt: m.createdAt,
     }));
     const fresh = newMessages(messages, conversation.extractedThrough);
-    const row = { conversationId: conversation.id, saved: 0, skipped: 0 };
+    const row = {
+      conversationId: conversation.id,
+      saved: 0,
+      skipped: 0,
+      dropped: [] as string[],
+    };
 
     if (!fresh.some((m) => m.role === "USER")) {
       rows.push({ ...row, status: "nothing-new" });
@@ -69,13 +80,37 @@ export async function extractPending({
           transcript: toTranscript(fresh),
         }),
       });
+      const playerTexts = fresh.filter((m) => m.role === "USER").map((m) => m.content);
+      const { grounded, ungrounded } = splitGrounded(memories, playerTexts, allowedNames);
+      const dropped = ungrounded.map((m) => `not grounded: ${m.content}`);
+      const kept: typeof grounded = [];
+      for (const memory of grounded) {
+        // A failed check counts as "not supported": precision matters more than recall.
+        const supported = await verifyMemory({
+          gateway,
+          quote: memory.evidence,
+          memory: memory.content,
+          context: playerTexts,
+        }).catch(() => false);
+        if (!supported) {
+          dropped.push(`not supported by its quote: ${memory.content}`);
+          continue;
+        }
+        const importance = calibrateImportance(memory);
+        if (!worthKeeping(importance)) {
+          dropped.push(`too minor (importance ${importance}): ${memory.content}`);
+          continue;
+        }
+        kept.push({ ...memory, importance });
+      }
+
       const result = await saveMemories({
         prisma,
         gateway,
         userId: conversation.userId,
         characterId: conversation.characterId,
         conversationId: conversation.id,
-        memories,
+        memories: kept,
         promptVersion: EXTRACTION_PROMPT_VERSION,
         embedModel: gatewayConfig.models.embed,
       });
@@ -83,7 +118,12 @@ export async function extractPending({
         where: { id: conversation.id },
         data: { extractedThrough: last.createdAt },
       });
-      rows.push({ ...row, ...result, status: "extracted" });
+      rows.push({
+        ...row,
+        ...result,
+        dropped,
+        status: "extracted",
+      });
     } catch (e) {
       // The position does not move, so the next run tries again.
       const detail =

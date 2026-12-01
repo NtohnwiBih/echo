@@ -5,6 +5,8 @@ import { createOllamaProvider } from "../src/lib/gateway/ollama";
 import { prismaLogger } from "../src/lib/gateway/prisma-logger";
 import { extractPending } from "../src/lib/memory/extract-job";
 import { prisma } from "../src/lib/prisma";
+import { resolve } from "node:path";
+import { loadAllowed } from "../src/lib/content/allowed";
 
 /** Usage: npx tsx scripts/memory-extract.ts [--quiet minutes]   (default 5; use 0 to test) */
 
@@ -12,6 +14,7 @@ async function main() {
   const flag = process.argv.indexOf("--quiet");
   const quietMinutes = flag >= 0 ? Number(process.argv[flag + 1]) : 5;
   if (Number.isNaN(quietMinutes)) throw new Error("--quiet needs a number of minutes");
+  const allowed = await loadAllowed(resolve("content"));
 
   const gateway = createGateway({
     provider: createOllamaProvider(),
@@ -20,13 +23,17 @@ async function main() {
   });
 
   const started = performance.now();
-  const rows = await extractPending({ prisma, gateway, quietMinutes });
+  const rows = await extractPending({ prisma, gateway, quietMinutes, allowedNames: allowed.names });
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
 
   for (const row of rows) {
     console.log(
       `${row.conversationId}  ${row.status}  saved ${row.saved}, skipped as duplicates ${row.skipped}${row.detail ? `  (${row.detail})` : ""}`,
     );
+
+    for (const text of row.dropped) {
+      console.log(`    dropped: ${text}`);
+    }
   }
   console.log(
     `\n${rows.length} conversations checked in ${seconds} s (quiet time ${quietMinutes} min)`,
