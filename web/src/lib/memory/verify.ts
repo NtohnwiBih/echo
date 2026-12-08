@@ -4,45 +4,46 @@ import type { ChatMessage } from "../gateway/types";
 
 export const verdictSchema = z.object({ supported: z.boolean() });
 
+/** The tested wording is in data/prompts/verify-base.txt; if you change one, change the other. */
 export const VERIFY_PROMPT =
-  "You check memories that a character wants to store about a player. You are given the player's own words and one memory. Answer supported = true only if the words directly state the memory, or state it in plain words that mean the same. Answer supported = false if the memory adds a preference, a feeling, a plan, a number or any other detail that the words do not say, or if it only guesses. A short remark about meeting at a time is a plan, not a preference. A feeling must be named or clearly shown, not guessed from a joke or a figure of speech.";
+  "You check memories that a character wants to store about a player. You are given lines from a conversation. Lines marked Player said are the player's own words. Lines marked with the character's name are context only, not evidence. Answer supported = true only if the player's own words state the memory, state it in plain words that mean the same, or confirm or correct something the character said (for example, the player answering no, that is my cousin). Answer supported = false if the memory adds a preference, a feeling, a plan, a number or any other detail that the player did not say, if it only repeats something the character said, or if it only guesses. A short remark about meeting at a time is a plan, not a preference. A feeling must be named or clearly shown, not guessed from a joke or a question.";
 
 export function buildVerifyMessages({
-  quote,
+  excerpt,
   memory,
-  context = [],
+  prompt = VERIFY_PROMPT,
 }: {
-  quote: string;
+  excerpt: string;
   memory: string;
-  context?: string[];
+  prompt?: string;
 }): ChatMessage[] {
-  const background = context.length
-    ? `Earlier messages from the player:\n${context.map((line) => `- ${line}`).join("\n")}\n\n`
-    : "";
   return [
-    { role: "system", content: VERIFY_PROMPT },
+    { role: "system", content: prompt },
     {
       role: "user",
-      content: `${background}Player's words: ${quote}\nMemory: ${memory}\nIs the memory supported by the player's words?`,
+      content: `Conversation excerpt:\n${excerpt}\n\nMemory: ${memory}\nIs the memory supported by the player's own words?`,
     },
   ];
 }
 
-/** Asks the model whether the quote supports the memory. Temperature zero. */
+/** Asks the model whether the excerpt supports the memory. Temperature zero. */
 export async function verifyMemory({
   gateway,
-  quote,
+  excerpt,
   memory,
-  context,
+  model,
+  prompt,
 }: {
   gateway: Gateway;
-  quote: string;
+  excerpt: string;
   memory: string;
-  context?: string[];
+  model?: string;
+  prompt?: string;
 }): Promise<boolean> {
   const verdict = await gateway.extractJSON({
     schema: verdictSchema,
-    messages: buildVerifyMessages({ quote, memory, context }),
+    messages: buildVerifyMessages({ excerpt, memory, prompt }),
+    model,
     temperature: 0,
     retries: 1,
   });
