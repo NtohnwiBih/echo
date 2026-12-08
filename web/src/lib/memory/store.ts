@@ -4,7 +4,7 @@ import { toVectorLiteral } from "../content/vector";
 import type { Gateway } from "../gateway/gateway";
 import type { ExtractedMemories } from "./schema";
 
-export type ExtractedMemory = ExtractedMemories["memories"][number];
+export type ExtractedMemory = ExtractedMemories["memories"][number] & { source?: string | null };
 
 /**
  * A new memory this close in meaning to an existing one is treated as the same
@@ -79,7 +79,7 @@ export async function saveMemories({
           type: memory.type,
           content: memory.content,
           importance: memory.importance,
-          evidence: memory.evidence,
+          evidence: memory.source ?? null,
           extractPromptVersion: promptVersion,
           embedModel,
         },

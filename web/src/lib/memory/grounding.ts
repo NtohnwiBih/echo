@@ -21,7 +21,7 @@ const EXEMPT = new Set([
   "Player",
 ]);
 
-function normalise(text: string): string {
+export function normalise(text: string): string {
   return text
     .toLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
@@ -30,39 +30,37 @@ function normalise(text: string): string {
     .trim();
 }
 
-/** True when the quoted words really appear in something the player wrote. */
-export function quoteInPlayerText(evidence: string, playerMessages: string[]): boolean {
-  const quote = normalise(evidence).replace(/^[\s"'.]+|[\s"'.]+$/g, "");
-  if (quote.length < 3) return false;
-  return playerMessages.some((message) => normalise(message).includes(quote));
-}
-
-/** Capitalised words and numbers in a memory: the details a model likes to invent. */
+/** Numbers (with colons, dots and commas kept) and capitalised words in a memory: the details a model likes to invent. */
 export function detailsIn(content: string): string[] {
-  const out: string[] = [];
+  const out: string[] = content.match(/\d[\d:.,]*\d|\d/g) ?? [];
   for (const raw of content.replace(/\u2019/g, "'").split(/\s+/)) {
-    const word = raw.replace(/'s$/i, "").replace(/[^A-Za-z0-9]/g, "");
-    if (!word) continue;
-    if (/^\d+$/.test(word) || (/^[A-Z][a-z]+$/.test(word) && !EXEMPT.has(word))) {
-      out.push(word);
-    }
+    const word = raw.replace(/'s$/i, "").replace(/[^A-Za-z]/g, "");
+    if (/^[A-Z][a-z]+$/.test(word) && !EXEMPT.has(word)) out.push(word);
   }
   return out;
 }
 
-export type Groundable = { content: string; evidence: string };
+export type Groundable = { content: string };
 
-/** A memory is grounded when its quote is real and it invents no name or number. */
-export function isGrounded(
+/** Why a memory is not grounded, or null when it is: every name and number in it must come from the player. */
+export function groundingProblem(
   memory: Groundable,
   playerMessages: string[],
   allowedNames: Set<string> = new Set(),
-): boolean {
-  if (!quoteInPlayerText(memory.evidence, playerMessages)) return false;
+): string | null {
   const playerText = normalise(playerMessages.join(" "));
-  return detailsIn(memory.content).every(
-    (detail) => allowedNames.has(detail) || playerText.includes(detail.toLowerCase()),
+  const invented = detailsIn(memory.content).filter(
+    (detail) => !allowedNames.has(detail) && !playerText.includes(detail.toLowerCase()),
   );
+  return invented.length > 0 ? `the player never said: ${invented.join(", ")}` : null;
+}
+
+export function isGrounded(
+  memory: Groundable,
+  playerMessages: string[],
+  allowedNames?: Set<string>,
+): boolean {
+  return groundingProblem(memory, playerMessages, allowedNames) === null;
 }
 
 export function splitGrounded<T extends Groundable>(
@@ -76,4 +74,60 @@ export function splitGrounded<T extends Groundable>(
     (isGrounded(memory, playerMessages, allowedNames) ? grounded : ungrounded).push(memory);
   }
   return { grounded, ungrounded };
+}
+
+const STOP = new Set([
+  "the",
+  "and",
+  "that",
+  "this",
+  "with",
+  "for",
+  "has",
+  "have",
+  "are",
+  "was",
+  "were",
+  "his",
+  "her",
+  "their",
+  "player",
+  "from",
+  "about",
+  "into",
+  "than",
+  "then",
+  "they",
+  "them",
+  "you",
+  "your",
+  "its",
+  "who",
+]);
+
+function stem(word: string): string {
+  const base = word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word;
+  return base.slice(0, 4);
+}
+
+export function contentWords(text: string): string[] {
+  return normalise(text)
+    .split(/[^a-z0-9:]+/)
+    .filter((word) => word.length >= 3 && !STOP.has(word))
+    .map(stem);
+}
+
+/** The player's message that best matches a memory: the "you said ..." on the memory page. */
+export function findSource(content: string, playerMessages: string[]): string | null {
+  const target = new Set(contentWords(content));
+  let best: string | null = null;
+  let bestScore = 0;
+  for (const message of playerMessages) {
+    const score = contentWords(message).filter((word) => target.has(word)).length;
+    if (score > bestScore) {
+      best = message;
+      bestScore = score;
+    }
+  }
+  return best;
 }

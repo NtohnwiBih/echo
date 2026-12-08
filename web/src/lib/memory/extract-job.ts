@@ -5,9 +5,7 @@ import { buildExtractionMessages, EXTRACTION_PROMPT_VERSION } from "./extract-pr
 import { isQuiet, newMessages, toTranscript, type StoredMessage } from "./pending";
 import { extractedMemorySchema } from "./schema";
 import { saveMemories } from "./store";
-import { splitGrounded } from "./grounding";
-import { calibrateImportance, worthKeeping } from "./importance";
-import { verifyMemory } from "./verify";
+import { refineMemories } from "./pipeline";
 
 export type JobRow = {
   conversationId: string;
@@ -80,29 +78,13 @@ export async function extractPending({
           transcript: toTranscript(fresh),
         }),
       });
-      const playerTexts = fresh.filter((m) => m.role === "USER").map((m) => m.content);
-      const { grounded, ungrounded } = splitGrounded(memories, playerTexts, allowedNames);
-      const dropped = ungrounded.map((m) => `not grounded: ${m.content}`);
-      const kept: typeof grounded = [];
-      for (const memory of grounded) {
-        // A failed check counts as "not supported": precision matters more than recall.
-        const supported = await verifyMemory({
-          gateway,
-          quote: memory.evidence,
-          memory: memory.content,
-          context: playerTexts,
-        }).catch(() => false);
-        if (!supported) {
-          dropped.push(`not supported by its quote: ${memory.content}`);
-          continue;
-        }
-        const importance = calibrateImportance(memory);
-        if (!worthKeeping(importance)) {
-          dropped.push(`too minor (importance ${importance}): ${memory.content}`);
-          continue;
-        }
-        kept.push({ ...memory, importance });
-      }
+      const { kept, dropped } = await refineMemories({
+        gateway,
+        memories,
+        transcript: toTranscript(fresh),
+        characterName: conversation.character.name,
+        allowedNames,
+      });
 
       const result = await saveMemories({
         prisma,

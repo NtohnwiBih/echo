@@ -12,13 +12,6 @@ export const extractedMemorySchema = z.object({
         type: z.enum(MEMORY_TYPES),
         content: z.string().min(3).max(200),
         importance: z.number().int().min(1).max(5),
-        evidence: z
-          .string()
-          .min(3)
-          .max(300)
-          .describe(
-            "The exact words the player wrote that support this memory, copied letter for letter.",
-          ),
       }),
     )
     .max(12),

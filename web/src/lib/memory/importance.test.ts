@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calibrateImportance, worthKeeping } from "./importance";
+import { calibrateImportance, isHealthMemory, isNameMemory, worthKeeping } from "./importance";
 
 const rate = (
   type: Parameters<typeof calibrateImportance>[0]["type"],
@@ -42,11 +42,45 @@ describe("calibrateImportance", () => {
   it("never lets an unclassified fact reach 4 or 5", () => {
     expect(rate("fact", "The player likes the Glassline cafés.", 5)).toBe(3);
   });
+
+  it("rates a promise-typed memory with no commitment as a preference", () => {
+    expect(rate("promise", "The player is looking for areas that are not pet-friendly.")).toBe(3);
+  });
+
+  it("keeps a real commitment at 4 even when it mentions tomorrow", () => {
+    expect(rate("promise", "The player will bring Mira the camera footage tomorrow.")).toBe(4);
+  });
+
+  it("caps this morning and today at 2", () => {
+    expect(rate("event", "The player saw an article today in district nine.")).toBe(2);
+    expect(rate("fact", "The player arrived this morning.")).toBe(2);
+  });
+
+  it("treats being a newcomer, a visitor or a browser as temporary", () => {
+    expect(rate("fact", "The player is a newcomer to the city.")).toBe(2);
+    expect(rate("fact", "The player is visiting Aetheria.")).toBe(2);
+    expect(
+      rate("fact", "The player is interested in finding places to spend their time in the city."),
+    ).toBe(2);
+  });
 });
 
 describe("worthKeeping", () => {
   it("keeps 3 and above", () => {
     expect(worthKeeping(3)).toBe(true);
     expect(worthKeeping(2)).toBe(false);
+  });
+});
+
+describe("isHealthMemory and isNameMemory", () => {
+  it("recognises a health fact", () => {
+    expect(isHealthMemory("The player is allergic to cats.")).toBe(true);
+    expect(isHealthMemory("The player likes tea.")).toBe(false);
+  });
+  it("recognises the player's own name, and not a relative's", () => {
+    expect(isNameMemory("The player's name is Toni.")).toBe(true);
+    expect(isNameMemory("The player is called Toni.")).toBe(true);
+    expect(isNameMemory("The player's brother's name is Daniel.")).toBe(false);
+    expect(isNameMemory("Toni has a brother named Daniel")).toBe(false);
   });
 });

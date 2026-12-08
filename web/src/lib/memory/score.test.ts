@@ -5,7 +5,6 @@ const memory = (type: Memory["type"], content: string, importance = 3): Memory =
   type,
   content,
   importance,
-  evidence: "quote",
 });
 
 const expectations = [
