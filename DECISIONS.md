@@ -119,6 +119,34 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decision:** a second model check asks whether the quote supports the memory, measured on 17 labelled cases first (agreement and kappa). Importance is calibrated by rules (health 5, names and family 4, promises 4, job and age 3, moods 2 unless a fear, temporary states capped at 2) and memories under 3 are not stored.
 **Result:** (add the verify:eval summary and the re-extraction)
 
+## 022: Verifier passes; grounding by exact quote destroyed recall on real chats
+**Evidence (verify eval, 17 labelled cases, my labels):** agreement 15/17, kappa 0.76, 0 false accepts, 2 false rejects, 38 s. Real extraction run over 14 chats: 9 memories saved. About a third of the drops were right (Mira's statements and inventions stored as player memories). In one chat all nine correct memories, including the name and the cat allergy, were dropped as "not grounded", and "8:00" was mangled to "800" by a punctuation bug.
+**Decision:** keep the verifier; grounding now ignores speaker labels, allows "..." and quotes across messages, keeps times intact, and reports why it dropped a memory and what the quote was; plans and mornings count as temporary. A real chat is now a regression scenario.
+**Result:** (add the eval and re-extraction)
+
+## 023: The quote requirement is reversed; one pipeline serves the job and the eval
+**Evidence:** with required quotes, the extraction eval found 10/15 (base: 11/15) at 37% more time, and in real chats true memories were lost because the model's quote differed from the player's wording ("I am 26 years old" vs what was written) or because the verifier judged a true memory by a short quote and said unsupported ("brother spent last summer"). The details check (every name and number must come from the player) correctly dropped "District Three" and "26"-style inventions, and the verifier (agreement 15/17, kappa 0.76, 0 false accepts) rejected the misreadings.
+**Decision:** extraction returns no quote. Grounding checks details, the verifier sees everything the player said, importance is set by rules, and the "you said" text is the player message that best matches the memory, found in code. refineMemories holds the chain and is shared by the job and the eval.
+**Result:** (add the eval and the re-extraction)
+
+## 024: The verifier must be tested on production-shaped input
+**Evidence:** verify eval on 17 short quotes: 15/17, 0 false accepts. In production the verifier got the whole conversation and rejected "The player prefers working alone on cases" for the words "I prefer working alone on cases", and dropped true memories that depend on the character's line before a correction ("that's my cousin"). The model also wrote one memory twelve times ("not aware of the head of the council"). Real-chat extraction with the verifier: precision good (no Azure, District Three, Mei or feelings), recall poor ("brother spent last summer", "Daniel is a nurse" lost). Importance fix and bait scenarios had not been applied.
+**Decision:** the verifier sees a short excerpt: the one or two player messages that best match the memory, each with the character's line before it, labelled. Repeats and guesses are dropped by code before any model call. The verifier eval uses the same excerpt format and includes cases from real failures.
+**Result:** (add verify-eval-2, the extraction eval and the re-extraction)
+
+## 025: Verifier gate failed on recall; shipping precision first
+**Evidence:** 26 labelled cases, excerpt format: agreement 21/26 (81%), kappa 0.62, 0 false accepts, 5 false rejects (including the plain "I prefer working alone on cases" to "prefers working alone on cases"). It scored 15/17 on short quotes: eval input must match production input. Re-extraction of 14 real chats with the full pipeline: saved name, brother Daniel, Daniel is a nurse, brother's summer, allergy at importance 5, creator job, age 26; saved no invented fact, no feelings, no temporary morning memory; 33 s per conversation. Temporary states ("newcomer", "visiting") were still saved at importance 3.
+**Decision:** proceed to retrieval because the failures are in the safe direction. Next: try another judge model, then worked examples that are not in the test set.
+
+## 026: Memory retrieval
+**Evidence:** isolation check on real rows 4/4 PASS. Probe: name, brother, age and cat questions find their memory, Glassline and Council questions find none; "what do I do for a living" misses the creator memory at 0.49 against a 0.5 cut-off. In chat: she said "Toni" for the name, ignored the allergy and the pet-free preference when asked for a café, and mentioned the allergy unprompted when asked her name.
+**Decision:** memories are searched by user and character in SQL; the player's name is always included; health facts only when the question touches food, places, animals or health; near-duplicates skipped; the block says to use a memory that bears on the question. **Open:** replies take 11 to 16 s (to measure), no way yet to view or delete a memory (Phase 4).
+
+## 027: Health claims, a verifier that was not tested, and the real latency
+**Evidence:** (1) The "Qwen" verifier run gave exactly the same five rejects as Llama and had no judge-model line: the model argument was never wired in, so it tested nothing. (2) In chat she told a player with a cat allergy that a café was "cat-free" (invented), then repeated it from history on the next question. (3) Warm replies: about 1000 prompt tokens, 5.2 to 6.5 s to the first word, 10.7 to 15.5 s total. Cold reloads after a model swap: 45 and 66 s to the first word.
+**Decisions:** a health caution in the memory block whenever a health memory is present, a shared rule against safety claims, and a detector for "-free" claims. The verifier now answers with the supporting quote first (not enforced), takes the judge model as an argument, and is checked on a held-out set. History window 6 to 4 and world facts 5 to 4. Only the system prompt is cached (history is stored in a different form from what the model saw), which I'll verify by the change in first-word time.
+**Result:** (add the verifier runs, the holdout, the chat, the latency)
+
 ---
 
 ## Benchmarks

@@ -1,0 +1,14 @@
+Verifier eval: judge model llama3.1:8b, prompt 63e3269f, 8 cases from data/verify/holdout.json
+
+ok       ho-repair-stall    human: supported   judge: supported
+ok       ho-sister          human: supported   judge: supported
+ok       ho-no-pets         human: supported   judge: supported
+ok       ho-new-job         human: supported   judge: supported
+ok       ho-wrong-sister    human: unsupported judge: unsupported
+ok       ho-umbrella        human: unsupported judge: unsupported
+ok       ho-stress          human: unsupported judge: unsupported
+ok       ho-chef            human: unsupported judge: unsupported
+
+Agreement: 100% (8/8), kappa 1.00, 11 s
+False accepts (a wrong memory would get through): 0, of which on real cases: 0
+False rejects (a good memory would be lost): 0

@@ -23,7 +23,10 @@
     "extract:eval": "tsx scripts/extract-eval.ts",
     "memory:extract": "tsx scripts/memory-extract.ts",
     "check:replies": "tsx scripts/reply-flags.ts",
-    "verify:eval": "tsx scripts/verify-eval.ts"
+    "verify:eval": "tsx scripts/verify-eval.ts",
+    "memory:probe": "tsx scripts/probe-memory.ts",
+    "memory:isolation": "tsx scripts/memory-isolation-check.ts",
+    "memory:watch": "tsx scripts/memory-watch.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

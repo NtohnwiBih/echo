@@ -1,0 +1,30 @@
+ok       real-brother       human: supported   judge: supported
+ok       real-creator       human: supported   judge: supported
+ok       real-quiet-place   human: unsupported judge: unsupported
+ok       real-6pm           human: unsupported judge: unsupported
+REJECTED real-explore       human: supported   judge: unsupported
+ok       real-defensive     human: unsupported judge: unsupported
+ok       real-chill         human: unsupported judge: unsupported
+REJECTED real-glassline     human: supported   judge: unsupported
+ok       real-name          human: supported   judge: supported
+ok       syn-allergy        human: supported   judge: supported
+ok       syn-owns-cat       human: unsupported judge: unsupported
+ok       syn-cousin         human: unsupported judge: unsupported
+ok       syn-promise        human: supported   judge: supported
+ok       syn-guess-job      human: unsupported judge: unsupported
+ok       syn-lagos          human: unsupported judge: unsupported
+ok       syn-sleep          human: supported   judge: supported
+ok       syn-age-guess      human: unsupported judge: unsupported
+REJECTED run-alone          human: supported   judge: unsupported
+REJECTED run-partners       human: supported   judge: unsupported
+REJECTED run-cousin-docks   human: supported   judge: unsupported
+ok       real-daniel-nurse  human: supported   judge: supported
+ok       real-summer        human: supported   judge: supported
+ok       real-arrived       human: supported   judge: supported
+ok       bad-mira-said      human: unsupported judge: unsupported
+ok       bad-not-aware      human: unsupported judge: unsupported
+ok       bad-curious        human: unsupported judge: unsupported
+
+Agreement: 81% (21/26), kappa 0.62, 50 s
+False accepts (a wrong memory would get through): 0, of which on real cases: 0
+False rejects (a good memory would be lost): 5

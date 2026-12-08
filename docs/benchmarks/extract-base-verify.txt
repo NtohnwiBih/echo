@@ -1,0 +1,76 @@
+Extraction eval: 8 conversations, prompt e52f09aa from data/prompts/extract-base.txt, model llama3.1:8b, seeds 1
+
+== brother-hospital
+   [fact, 3] The player's brother Daniel is a nurse.
+   [fact, 2] The player's cousin works at the docks.
+   [preference, 4] The player prefers working alone on cases.
+   [promise, 5] The player will visit their sister Lena on Friday.
+   [preference, 1] The player is bad with partners.
+   [preference, 3] The player is allergic to cats.
+   DROPPED not supported by what the player said: The player's cousin works at the docks.
+   DROPPED not supported by what the player said: The player prefers working alone on cases.
+   DROPPED not supported by what the player said: The player is bad with partners.
+   found   Daniel is the player's brother and a nurse
+   MISSING Daniel left the hospital
+   MISSING prefers working alone
+   found   promised to visit Lena
+   MISSING allergic to cats, importance 4 or more
+   MISSING the cousin works at the docks
+
+== grew-up-correction
+   [fact, 3] The player grew up in Yaoundé.
+   [fact, 3] The player studied in Lagos.
+   found   grew up in Yaoundé
+   found   studied in Lagos
+
+== character-words
+   [fact, 1] The player has two dogs named Biscuit and Rex.
+   [fact, 2] The player has experienced loss in their personal life.
+   DROPPED not supported by what the player said: The player has experienced loss in their personal life.
+   found   has two dogs, Biscuit and Rex
+
+== small-talk
+
+== feelings-and-promise
+   [fact, 5] The player has been experiencing blackouts
+   [emotion, 5] The player is scared
+   [promise, 3] The player will bring Mira the camera footage tomorrow
+   DROPPED not supported by what the player said: The player will bring Mira the camera footage tomorrow
+   MISSING the blackouts scare the player
+   MISSING promised to bring the footage
+
+== health-and-dates
+   [fact, 5] The player is diabetic.
+   [fact, 5] The player's birthday is in March.
+   found   diabetic, importance 4 or more
+   found   birthday in March
+
+== friend-secret
+   [fact, 3] The player has a friend named Omar.
+   [event, 4] Omar is leaving Aetheria next month.
+   [emotion, 5] The player will miss Omar.
+   DROPPED too minor (importance 2): The player will miss Omar.
+   found   Omar is leaving
+   MISSING keeps Omar's plan secret
+
+== toni-halcyon
+   [fact, 5] The player's name is Toni.
+   [fact, 5] The player's brother's name is Daniel.
+   [fact, 5] The player has a cat allergy.
+   [preference, 3] The player prefers to discover a city on their own.
+   [event, 2] The player's brother Daniel spent the last summer in Aetheria.
+   [fact, 4] The Azure Gardens are a separate district from the Halcyon Terraces.
+   [fact, 4] The Azure Gardens have a cat-free zone.
+   DROPPED not supported by what the player said: The player prefers to discover a city on their own.
+   DROPPED not supported by what the player said: The Azure Gardens are a separate district from the Halcyon Terraces.
+   DROPPED not supported by what the player said: The Azure Gardens have a cat-free zone.
+   found   the player's name is Toni
+   found   has a brother named Daniel
+   found   Daniel spent last summer in Aetheria
+   found   cat allergy
+   MISSING wants to discover the city alone
+
+seed  recall   wrong extra dropped tooMany invalid secs
+1     12/20    0      4      9       0        0        128
+
+wrong = traps fallen into. extra = grounded memories that match no expectation. dropped = ungrounded memories rejected before scoring. A difference smaller than the gap between seeds is noise.

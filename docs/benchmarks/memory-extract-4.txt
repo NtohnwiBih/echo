@@ -1,0 +1,87 @@
+
+> echo-web@0.1.0 memory:extract
+> tsx scripts/memory-extract.ts --quiet 0
+
+cmwd71r5y00005mi0iypmmsqh  extracted  saved 0, skipped as duplicates 0
+    dropped: not supported by what the player said: The Council has no single leader.
+    dropped: not supported by what the player said: The Corporate Consortium operates the Grid.
+    dropped: no message from the player mentions it: Who directs the daily operation inside the Consortium is not disclosed.
+cmwd8onzx00095mi04yj32mj0  extracted  saved 0, skipped as duplicates 0
+    dropped: not supported by what the player said: The Council governs Aetheria from the Rotunda in the Crown District.
+    dropped: not supported by what the player said: The Council has seven members.
+    dropped: not supported by what the player said: The Council chooses their own successors.
+    dropped: not supported by what the player said: The Council decides what gets released to the public.
+    dropped: no message from the player mentions it: The process of choosing successors can be interesting.
+cmwdkpdgt0000npi0f5a46rhn  extracted  saved 0, skipped as duplicates 0
+    dropped: a guess, not something the player said: The player is not aware of the head of the council.
+cmwdl2rld000pnpi0wq1srkr3  extracted  saved 0, skipped as duplicates 0
+cmwdphcn30000h4i0tfrsvnpz  extracted  saved 0, skipped as duplicates 0
+    dropped: a guess, not something the player said: The player is interested in learning about the council.
+    dropped: not supported by what the player said: The council governs Aetheria.
+    dropped: not supported by what the player said: The council has seven members.
+    dropped: not supported by what the player said: The council meets in the Rotunda.
+    dropped: not supported by what the player said: The council has significant control over what information is released to the public.
+cmwdpox7v0009h4i06gu4ua03  extracted  saved 1, skipped as duplicates 0
+    dropped: not supported by what the player said: The player worked on the Meridian Grid project.
+    dropped: too minor (importance 2): The player saw an article on a paper today while in district nine referring to Vorr's disappearance as a mystery.
+    dropped: too minor (importance 2): The player expressed confusion about not being able to get information about Vorr.
+cmweqr4ae0000c6i00zpj4ahx  extracted  saved 0, skipped as duplicates 0
+    dropped: not supported by what the player said: The player is back investigating the engineer's disappearance.
+    dropped: no message from the player mentions it: The player is looking into the amended access logs.
+    dropped: not supported by what the player said: The engineer's name is Vorr.
+cmweqvft50005c6i08otavhb5  extracted  saved 2, skipped as duplicates 0
+    dropped: too minor (importance 2): The player entered Aetheria at 8:00 am this morning.
+    dropped: too minor (importance 2): The player is new to Aetheria.
+    dropped: not supported by what the player said: The player is exploring the city.
+    dropped: not supported by what the player said: The player is interested in the city's rhythms.
+    dropped: not supported by what the player said: The player is not familiar with the city's layout.
+    dropped: a guess, not something the player said: The player is not aware of the Consortium's involvement in Ilan Vorr's disappearance.
+    dropped: a guess, not something the player said: The player is not aware of Ilan Vorr's disappearance.
+    dropped: a guess, not something the player said: The player is not aware of the Glassline cafés.
+    dropped: a guess, not something the player said: The player is not aware of the Glassline's reputation at night.
+    dropped: a guess, not something the player said: The player seems to be frustrated with Mira's questioning.
+cmwk55ygl0000ryi0likc1rkl  extracted  saved 1, skipped as duplicates 1
+    dropped: no message from the player mentions it: The player enjoys trying new foods and drinks.
+    dropped: no message from the player mentions it: The player prefers high-end entertainment.
+    dropped: not supported by what the player said: The player prefers to explore the upper city.
+    dropped: no message from the player mentions it: The player is currently in a room with Mira.
+    dropped: a guess, not something the player said: The player seems curious about Aetheria.
+cmwolhzgu0000hpi00w0za04p  extracted  saved 1, skipped as duplicates 0
+    dropped: not supported by what the player said: The player is planning to meet Mira at 6PM.
+    dropped: a guess, not something the player said: The player is interested in learning about the politics of the city.
+    dropped: not supported by what the player said: The player prefers to meet in a quiet place.
+    dropped: not supported by what the player said: The player plans to meet Mira at 6PM.
+    dropped: no message from the player mentions it: The player is waiting for something to unfold.
+cmwovcck10000pji0z3vz2mwr  extracted  saved 0, skipped as duplicates 0
+    dropped: not supported by what the player said: The player is concerned about the safety of the city.
+    dropped: no message from the player mentions it: The player is interested in eating at a local favorite, specifically a noodle stall near the Glassline.
+    dropped: no message from the player mentions it: The player is aware of the existence of Ilan Vorr and the Council, and is cautious about discussing them in public.
+    dropped: a guess, not something the player said: The player is not aware of the extent of corruption within the city's institutions.
+    dropped: not supported by what the player said: The player is interested in the upper city's corporate towers, but does not have personal experience with them.
+    dropped: not grounded (the player never said: Mei): The player is aware of the existence of a character named Mei, who is the owner of a noodle stall near the Glassline.
+cmx0et8hq0000sui0eutx0zoc  extracted  saved 4, skipped as duplicates 0
+    dropped: not supported by what the player said: Daniel does not leave the area
+cmx21nxih0000cqi0zx8lmvyq  extracted  saved 4, skipped as duplicates 1
+    dropped: not supported by what the player said: The player prefers to discover a city on their own.
+    dropped: a guess, not something the player said: The player is excited about discovering the city.
+cmx3b76gk0000wzi0rl36rmhj  extracted  saved 0, skipped as duplicates 0
+    dropped: not supported by what the player said: The player's name is Toni.
+    dropped: no message from the player mentions it: The player is a newcomer to Aetheria.
+    dropped: no message from the player mentions it: The player arrived in Aetheria today.
+    dropped: a guess, not something the player said: The player is curious.
+
+14 conversations checked in 464.1 s (quiet time 0 min)
+
+Newest memories
+  [promise, 3] The player is looking for areas that are not pet-friendly.
+  [event, 3] The player's brother spent the last summer in Aetheria.
+  [fact, 5] The player has a cat allergy.
+  [fact, 4] The player's brother's name is Daniel.
+  [fact, 3] Daniel is a nurse
+  [fact, 4] Toni has a brother named Daniel
+  [fact, 3] Toni is a lifestyle and travel content creator
+  [fact, 3] Toni is 26 years old
+  [fact, 3] The player is a newcomer to the city.
+  [fact, 3] The player is visiting Aetheria.
+  [fact, 3] The player is interested in finding places to spend their time in the city.
+  [fact, 4] The player's name is Toni.
