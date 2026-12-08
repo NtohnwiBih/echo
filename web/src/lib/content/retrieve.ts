@@ -20,7 +20,7 @@ export type RetrievalOptions = {
 };
 
 // Provisional: the probe and the rag check show where the real cut-offs belong.
-export const WORLD_RETRIEVAL: RetrievalOptions = { limit: 5, minScore: 0.4, maxPerDoc: 3 };
+export const WORLD_RETRIEVAL: RetrievalOptions = { limit: 4, minScore: 0.4, maxPerDoc: 3 };
 export const PERSONA_RETRIEVAL: RetrievalOptions = { limit: 3, minScore: 0.35, maxPerDoc: 2 };
 /** Kept so older scripts still compile. */
 export const DEFAULT_RETRIEVAL = WORLD_RETRIEVAL;

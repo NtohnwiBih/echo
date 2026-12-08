@@ -2,7 +2,7 @@ import type { ChatMessage } from "../gateway/types";
 import { prisma } from "../prisma";
 
 /** How many earlier messages go into the prompt. Six is three exchanges. */
-export const HISTORY_WINDOW = 6;
+export const HISTORY_WINDOW = 4;
 
 /**
  * Returns the id of the conversation to use. With a requested id, the

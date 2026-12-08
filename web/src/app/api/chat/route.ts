@@ -12,6 +12,7 @@ import { retrievalQuery } from "@/lib/chat/retrieval-query";
 import { createActionLimiter } from "@/lib/chat/actions";
 import { createSentenceLimiter } from "@/lib/chat/sentences";
 import { promptHash } from "@/lib/prompt-hash";
+import { retrieveMemories } from "@/lib/memory/retrieve";
 
 const bodySchema = z.object({
   character: z.string().min(1),
@@ -62,12 +63,21 @@ export async function POST(request: Request) {
 
       try {
         await chatQueue.run(async () => {
-          const { world, persona } = await retrieveFacts({
-            prisma,
-            gateway,
-            character: slug,
-            question: retrievalQuery(message, history),
-          });
+          const question = retrievalQuery(message, history);
+          const [{ world, persona }, memories] = await Promise.all([
+            retrieveFacts({ prisma, gateway, character: slug, question }),
+            // If memory retrieval fails, Mira still answers, just without memories.
+            retrieveMemories({
+              prisma,
+              gateway,
+              userId: DEV_USER_ID,
+              characterId: row.id,
+              question,
+            }).catch((error) => {
+              console.error("memory retrieval failed", error);
+              return [];
+            }),
+          ]);
 
           const assistant = await prisma.message.create({
             data: { conversationId, role: "ASSISTANT", content: "" },
@@ -83,6 +93,7 @@ export async function POST(request: Request) {
                 character,
                 facts: world,
                 persona,
+                memories,
                 sceneNotes: buildSceneNotes({
                   role: "newcomer",
                   stance: detectStance(message),
