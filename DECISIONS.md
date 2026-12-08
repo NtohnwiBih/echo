@@ -147,6 +147,13 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decisions:** a health caution in the memory block whenever a health memory is present, a shared rule against safety claims, and a detector for "-free" claims. The verifier now answers with the supporting quote first (not enforced), takes the judge model as an argument, and is checked on a held-out set. History window 6 to 4 and world facts 5 to 4. Only the system prompt is cached (history is stored in a different form from what the model saw), which I'll verify by the change in first-word time.
 **Result:** (add the verifier runs, the holdout, the chat, the latency)
 
+## 028: Verifier prompt with worked examples adopted; verifier work stops
+**Evidence:** base prompt 21/26 (kappa 0.62), examples prompt 22/26 (kappa 0.70), both 0 false accepts, both 8/8 on the holdout (8 cases cannot tell them apart). The target (23/26, at most 3 false rejects) was missed. The earlier quote-first schema raised false accepts to 1 (Llama) and 2 (Qwen), and Qwen was no better. The "Qwen" run in an earlier round was Llama (the model argument was not wired in); the eval now prints the judge model and prompt hash.
+**Decision:** examples prompt in production, kept identical to its file by a test. Hard rule: zero false accepts, then agreement. Remaining false rejects are in the safe direction, and two are cases where either answer is defensible, so I stop tuning.
+
+## 029: Memory management comes before any real tester
+**Decision:** a player can list, edit and delete their memories. Delete removes the row and its embedding. Edit re-embeds and marks the memory as written by the player. Every query includes the user id, and a script checks this against real rows.
+
 ---
 
 ## Benchmarks
