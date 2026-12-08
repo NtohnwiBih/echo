@@ -6,13 +6,18 @@ import { cohensKappa, percentAgreement } from "../src/lib/evals/agreement";
 import { gatewayConfig } from "../src/lib/gateway/config";
 import { createGateway } from "../src/lib/gateway/gateway";
 import { createOllamaProvider } from "../src/lib/gateway/ollama";
-import { verifyMemory } from "../src/lib/memory/verify";
+import { promptHash } from "../src/lib/prompt-hash";
+import { VERIFY_PROMPT, verifyMemory } from "../src/lib/memory/verify";
 
-/** Checks the support check against labelled cases. Usage: npx tsx scripts/verify-eval.ts */
-
+/**
+ * Checks the support check against labelled cases.
+ * Usage: npx tsx scripts/verify-eval.ts [model | default] [cases file] [--prompt file]
+ * Never tune the prompt on data/verify/holdout.json: it exists to catch tuning.
+ */
 const casesSchema = z.array(
   z.object({
     id: z.string(),
+    before: z.string().optional(),
     quote: z.string(),
     memory: z.string(),
     supported: z.boolean(),
@@ -21,14 +26,25 @@ const casesSchema = z.array(
 );
 
 async function main() {
-  const cases = casesSchema.parse(
-    JSON.parse(await readFile(resolve("data/verify/cases.json"), "utf8")),
-  );
+  const argv = process.argv.slice(2);
+  const promptFlag = argv.indexOf("--prompt");
+  const prompt =
+    promptFlag >= 0 ? (await readFile(resolve(argv[promptFlag + 1]), "utf8")).trim() : undefined;
+  const skip = promptFlag >= 0 ? promptFlag + 1 : -1;
+  const [modelArg, fileArg] = argv.filter((a, i) => !a.startsWith("--") && i !== skip);
+
+  const model = modelArg && modelArg !== "default" ? modelArg : undefined;
+  const file = fileArg ?? "data/verify/cases.json";
+  const cases = casesSchema.parse(JSON.parse(await readFile(resolve(file), "utf8")));
   const gateway = createGateway({
     provider: createOllamaProvider(),
     log: () => {},
     config: gatewayConfig,
   });
+
+  console.log(
+    `Verifier eval: judge model ${model ?? gatewayConfig.models.extract}, prompt ${promptHash(prompt ?? VERIFY_PROMPT)}, ${cases.length} cases from ${file}\n`,
+  );
 
   const human: string[] = [];
   const judge: string[] = [];
@@ -38,7 +54,8 @@ async function main() {
   const started = performance.now();
 
   for (const c of cases) {
-    const said = await verifyMemory({ gateway, quote: c.quote, memory: c.memory }).catch(
+    const excerpt = `${c.before ? `Mira said: ${c.before}\n` : ""}Player said: ${c.quote}`;
+    const said = await verifyMemory({ gateway, excerpt, memory: c.memory, model, prompt }).catch(
       () => false,
     );
     human.push(c.supported ? "supported" : "unsupported");

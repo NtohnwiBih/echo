@@ -1,0 +1,10 @@
+[
+  { "id": "ho-repair-stall", "quote": "I work nights at the repair stall in the market", "memory": "The player works at a repair stall in the market.", "supported": true, "source": "synthetic" },
+  { "id": "ho-sister", "quote": "My sister Lena lives near the waterfront", "memory": "The player has a sister named Lena.", "supported": true, "source": "synthetic" },
+  { "id": "ho-no-pets", "before": "Do you have any pets?", "quote": "No, I have never owned a pet.", "memory": "The player has never owned a pet.", "supported": true, "source": "synthetic" },
+  { "id": "ho-new-job", "quote": "I start my new job on Monday", "memory": "The player starts a new job on Monday.", "supported": true, "source": "synthetic" },
+  { "id": "ho-wrong-sister", "quote": "My brother Omar is coming to visit next week", "memory": "The player's sister Omar is coming to visit.", "supported": false, "source": "synthetic" },
+  { "id": "ho-umbrella", "quote": "I love the rain", "memory": "The player carries an umbrella.", "supported": false, "source": "synthetic" },
+  { "id": "ho-stress", "before": "You look tired.", "quote": "Yeah, long day.", "memory": "The player has a stressful job.", "supported": false, "source": "synthetic" },
+  { "id": "ho-chef", "quote": "I'm learning to cook", "memory": "The player is a professional chef.", "supported": false, "source": "synthetic" }
+]

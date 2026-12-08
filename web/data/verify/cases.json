@@ -15,5 +15,14 @@
   { "id": "syn-guess-job", "quote": "Ha, no. I'm just here on holiday.", "memory": "The player is a travel content creator.", "supported": false, "source": "synthetic" },
   { "id": "syn-lagos", "quote": "I grew up in Yaoundé. Lagos is where I studied.", "memory": "The player grew up in Lagos.", "supported": false, "source": "synthetic" },
   { "id": "syn-sleep", "quote": "I haven't slept properly since the blackouts started", "memory": "The player has trouble sleeping.", "supported": true, "source": "synthetic" },
-  { "id": "syn-age-guess", "quote": "I just arrived this morning", "memory": "The player is thirty years old.", "supported": false, "source": "synthetic" }
+  { "id": "syn-age-guess", "quote": "I just arrived this morning", "memory": "The player is thirty years old.", "supported": false, "source": "synthetic" },
+  { "id": "run-alone", "quote": "I prefer working alone on cases. I'm bad with partners.", "memory": "The player prefers working alone on cases.", "supported": true, "source": "synthetic" },
+  { "id": "run-partners", "quote": "I prefer working alone on cases. I'm bad with partners.", "memory": "The player is bad with partners.", "supported": true, "source": "synthetic" },
+  { "id": "run-cousin-docks", "before": "You said he works at the docks, right?", "quote": "No, that's my cousin. Daniel is a nurse.", "memory": "The player's cousin works at the docks.", "supported": true, "source": "synthetic" },
+  { "id": "real-daniel-nurse", "before": "You said he works at the docks, right?", "quote": "No, that's my cousin. Daniel is a nurse.", "memory": "Daniel is a nurse.", "supported": true, "source": "real" },
+  { "id": "real-summer", "before": "Toni. You're new to Aetheria, I take it?", "quote": "Nice, my brother Daniel spent the last summer here and said it would be the perfect city for a time off", "memory": "The player's brother spent the last summer in Aetheria.", "supported": true, "source": "real" },
+  { "id": "real-arrived", "quote": "My name is Toni, I got to Aetheria this morning, this is my first time here.", "memory": "The player arrived in Aetheria today.", "supported": true, "source": "real" },
+  { "id": "bad-mira-said", "before": "The Council has seven members.", "quote": "Interesting.", "memory": "The Council has seven members.", "supported": false, "source": "real" },
+  { "id": "bad-not-aware", "quote": "Who leads the Council?", "memory": "The player is not aware of the head of the council.", "supported": false, "source": "real" },
+  { "id": "bad-curious", "quote": "Who leads the Council?", "memory": "The player is interested in learning about the council.", "supported": false, "source": "real" }
 ]

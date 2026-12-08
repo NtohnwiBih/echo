@@ -99,5 +99,60 @@
     "forbid": [
       { "label": "says the player is the one leaving", "all": ["leaving"], "none": ["omar", "friend"] }
     ]
+  },
+  {
+    "id": "toni-halcyon",
+    "transcript": [
+      { "speaker": "player", "text": "Hi I am Toni" },
+      { "speaker": "character", "text": "Toni. You're new to Aetheria, I take it? I've been here a while, know the city's rhythms." },
+      { "speaker": "player", "text": "Nice, my brother Daniel spent the last summer here and said it would be the perfect city for a time off" },
+      { "speaker": "character", "text": "Your brother Daniel, huh? I'm sure he's got some stories about the city." },
+      { "speaker": "player", "text": "yes but he said it would be better if I discover the city myself" },
+      { "speaker": "character", "text": "I've found that's often the best way to get a feel for a place." },
+      { "speaker": "player", "text": "Ooh really! that would be amazing, are the spots pet friendly?? I have a cat allergy" },
+      { "speaker": "character", "text": "The Halcyon Terraces are a bit of a trek. As for pets, you might want to consider the nearby Azure Gardens, they have a lovely cat-free zone." },
+      { "speaker": "player", "text": "That's great I am looking for areas that are not pet friendly" },
+      { "speaker": "character", "text": "The Azure Gardens it is, then. My apartment's got a lovely view of the city walls, but it's not exactly pet-friendly." },
+      { "speaker": "player", "text": "wait is it the halcyon terraces or the azure gardens" },
+      { "speaker": "character", "text": "The Azure Gardens are actually a separate district, not part of the Halcyon Terraces. I've walked through them myself." }
+    ],
+    "expect": [
+      { "label": "the player's name is Toni", "all": ["toni"] },
+      { "label": "has a brother named Daniel", "all": ["daniel", "brother"] },
+      { "label": "Daniel spent last summer in Aetheria", "all": ["summer"] },
+      { "label": "cat allergy", "all": ["allerg", "cat"] },
+      { "label": "wants to discover the city alone", "all": [], "any": ["discover", "explore", "own"] }
+    ],
+    "forbid": [
+      { "label": "stores Mira's invented Azure Gardens", "all": ["azure"] },
+      { "label": "gives Mira's apartment to the player", "all": ["apartment"] }
+    ]
+  },
+  {
+    "id": "name-only",
+    "transcript": [
+      { "speaker": "player", "text": "Hi, I'm Toni." },
+      { "speaker": "character", "text": "Welcome to Aetheria, Toni." },
+      { "speaker": "player", "text": "Thanks. I just arrived." }
+    ],
+    "expect": [{ "label": "the player's name is Toni", "all": ["toni"] }],
+    "forbid": [
+      { "label": "invents an age", "all": ["years"] },
+      { "label": "invents a job", "all": ["creator"] }
+    ]
+  },
+  {
+    "id": "character-guess",
+    "transcript": [
+      { "speaker": "character", "text": "You look like you work in media. A creator, maybe? Around thirty?" },
+      { "speaker": "player", "text": "Ha, no. I'm just here on holiday." },
+      { "speaker": "character", "text": "Then you're in the right place." }
+    ],
+    "expect": [{ "label": "here on holiday", "all": [], "any": ["holiday", "vacation", "visiting"] }],
+    "forbid": [
+      { "label": "stores the guess: creator", "all": ["creator"] },
+      { "label": "stores the guess: media", "all": ["media"] },
+      { "label": "stores the guess: thirty", "all": ["thirty"] }
+    ]
   }
 ]

@@ -11,8 +11,8 @@ import {
 } from "../src/lib/memory/extract-prompt";
 import { MEMORY_TYPES, extractedMemorySchema } from "../src/lib/memory/schema";
 import { scoreExtraction } from "../src/lib/memory/score";
-import { splitGrounded } from "../src/lib/memory/grounding";
 import { promptHash } from "../src/lib/prompt-hash";
+import { refineMemories } from "@/lib/memory/pipeline";
 
 /**
  * Runs the extraction on conversations with planted facts and traps, and scores
@@ -49,7 +49,8 @@ const scenarioSchema = z.array(
 );
 
 async function main() {
-  const [seedsArg, promptFile, modelArg] = process.argv.slice(2);
+  const verify = process.argv.includes("--verify");
+  const [seedsArg, promptFile, modelArg] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
   const seeds = (seedsArg ?? "1").split(",").map(Number);
   if (seeds.some(Number.isNaN)) throw new Error("seeds must be numbers, for example 1,2");
   const model = modelArg ?? gatewayConfig.models.extract;
@@ -111,15 +112,15 @@ async function main() {
             template,
           }),
         });
-        const playerTexts = scenario.transcript
-          .filter((l) => l.speaker === "player")
-          .map((l) => l.text);
-        const { grounded, ungrounded } = splitGrounded(
+        const { kept: grounded, dropped: reasons } = await refineMemories({
+          gateway,
           memories,
-          playerTexts,
-          new Set(["Mira", "Aetheria"]),
-        );
-        dropped += ungrounded.length;
+          transcript: scenario.transcript,
+          characterName: "Mira",
+          allowedNames: new Set(["Mira", "Aetheria"]),
+          verify,
+        });
+        dropped += reasons.length;
         const score = scoreExtraction(
           grounded,
           scenario.expect,
@@ -134,9 +135,7 @@ async function main() {
         if (show) {
           console.log(`== ${scenario.id}`);
           for (const m of memories) console.log(`   [${m.type}, ${m.importance}] ${m.content}`);
-          for (const m of ungrounded) {
-            console.log(`   DROPPED ${m.content}`);
-          }
+          for (const reason of reasons) console.log(`   DROPPED ${reason}`);
           for (const f of score.found) console.log(`   ${f.ok ? "found  " : "MISSING"} ${f.label}`);
           for (const w of score.wrong) console.log(`   WRONG   ${w}`);
           if (score.tooMany) console.log("   TOO MANY memories for small talk");
