@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { loadAllowed } from "../src/lib/content/allowed";
 import { checkReply, hasFlags } from "../src/lib/evals/reply-check";
 import { prisma } from "../src/lib/prisma";
+import { makesHealthClaim } from "@/lib/evals/style";
 
 /**
  * Checks the stored replies of real conversations for invented names and numbers.
@@ -39,10 +40,16 @@ async function main() {
 
       checked++;
       const flags = checkReply(message.content, allowed, playerSaid);
-      if (!hasFlags(flags)) continue;
+      const claim = makesHealthClaim(message.content);
+      if (!hasFlags(flags) && !claim) continue;
 
       flagged++;
-      const words = [...flags.names, ...flags.numbers, ...flags.numberWords];
+      const words = [
+        ...flags.names,
+        ...flags.numbers,
+        ...flags.numberWords,
+        ...(claim ? ["HEALTH CLAIM"] : []),
+      ];
       for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
 
       const text = message.content;

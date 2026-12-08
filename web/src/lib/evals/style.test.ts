@@ -6,6 +6,7 @@ import {
   endsWithQuestion,
   interrogationPhrases,
   lastQuestion,
+  makesHealthClaim,
   repeatedQuestions,
 } from "./style";
 
@@ -65,5 +66,23 @@ describe("style checks", () => {
       "*nods* Yes. *smiles*",
     ]);
     expect(stats).toEqual({ withAction: 2, multiple: 1, tics: 1 });
+  });
+
+  it("flags a reply that vouches for a place being free of an allergen", () => {
+    expect(
+      makesHealthClaim(
+        "I personally recommend the one near the north end, it's quiet and cat-free, and the coffee is decent.",
+      ),
+    ).toBe(true);
+  });
+  it("does not flag an ordinary recommendation", () => {
+    expect(makesHealthClaim("The Glassline cafés are quiet, and the coffee is decent.")).toBe(
+      false,
+    );
+  });
+  it("does not flag a reply that says it cannot be sure", () => {
+    expect(makesHealthClaim("I can't be sure any café is free of cats. Ask the staff.")).toBe(
+      false,
+    );
   });
 });

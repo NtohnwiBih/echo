@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { characters, renderCharacterPrompt } from "./characters";
 import { FALLBACK_LINE, NO_INFORMATION_BLOCK } from "./content/knowledge-block";
 import type { RetrievedFact } from "./content/retrieve";
-import { RAG_PREAMBLE, buildMessages, buildStableSystemPrompt } from "./prompt";
+import { NO_MEMORY_BLOCK, RAG_PREAMBLE, buildMessages, buildStableSystemPrompt } from "./prompt";
 
 const mira = characters[0];
 
@@ -110,5 +110,20 @@ describe("buildMessages", () => {
   it("leaves out the scene notes section when there are none", () => {
     const messages = buildMessages({ character: mira, facts: [], userMessage: "Hi" });
     expect(messages[messages.length - 1].content).not.toContain("Scene notes");
+  });
+
+  it("includes what the character remembers about the player", () => {
+    const messages = buildMessages({
+      character: mira,
+      facts: [],
+      memories: [{ content: "The player has a cat allergy." }],
+      userMessage: "Hi",
+    });
+    expect(messages[messages.length - 1].content).toContain("- The player has a cat allergy.");
+  });
+
+  it("says nothing is remembered when there are no memories", () => {
+    const messages = buildMessages({ character: mira, facts: [], userMessage: "Hi" });
+    expect(messages[messages.length - 1].content).toContain(NO_MEMORY_BLOCK);
   });
 });

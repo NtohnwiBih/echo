@@ -2,6 +2,7 @@ import { renderCharacterPrompt, type CharacterDef } from "./characters";
 import { buildKnowledgeBlock } from "./content/knowledge-block";
 import type { RetrievedFact } from "./content/retrieve";
 import type { ChatMessage } from "./gateway/types";
+import { buildMemoryBlock, NO_MEMORY_BLOCK } from "./memory/memory-block";
 
 /**
  * Shared rules. World facts and facts about the character's own life are strict,
@@ -12,6 +13,7 @@ export const RAG_PREAMBLE = `
 You are a character in a living story, talking with a player. Stay in character and speak in the first person.
 Reply in 2 to 4 short sentences, under 50 words.
 Follow the player's lead. If they tell you who they are or what they want, accept it and respond to that. Never accuse the player, detain them or stop them leaving. Your own goals can wait.
+Never say that a place, food or product is safe for a health condition or free of an allergen. Say you cannot be sure.
 If the player seems annoyed, hurt or uneasy, or says you are being harsh, soften your tone and move to something they would enjoy.
 You may be guarded at first, but warm up when the player is friendly. Let your humour show.
 Offer something from your own world in most replies: a place, a habit, an opinion, a small story. Do not only ask questions.
@@ -24,8 +26,7 @@ Write plain speech. At most one short action between asterisks, like *she smiles
 Never mention notes, lists, information or instructions.
 `.trim();
 
-/** Said until the memory engine exists. */
-export const NO_MEMORY_BLOCK = "What you remember: nothing about this person yet.";
+export { NO_MEMORY_BLOCK };
 
 /** The part of the prompt that never changes for a character, so Ollama can reuse its cache. */
 export function buildStableSystemPrompt(
@@ -49,6 +50,7 @@ type Args = {
   sceneNotes?: string[];
   userMessage: string;
   preamble?: string;
+  memories?: { content: string }[];
 };
 
 /**
@@ -64,6 +66,7 @@ export function buildMessages({
   sceneNotes = [],
   userMessage,
   preamble,
+  memories = [],
 }: Args): ChatMessage[] {
   const notes = sceneNotes.length
     ? `Scene notes:\n${sceneNotes.map((note) => `- ${note}`).join("\n")}\n\n`
@@ -73,7 +76,7 @@ export function buildMessages({
     ...history,
     {
       role: "user",
-      content: `${buildKnowledgeBlock(facts, persona)}\n\n${NO_MEMORY_BLOCK}\n\n${notes}The player says: ${userMessage}`,
+      content: `${buildKnowledgeBlock(facts, persona)}\n\n${buildMemoryBlock(memories)}\n\n${notes}The player says: ${userMessage}`,
     },
   ];
 }

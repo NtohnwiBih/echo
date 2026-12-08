@@ -102,3 +102,11 @@ export function repeatedQuestions(replies: string[]): number {
   }
   return repeats;
 }
+
+const HEALTH_CLAIM =
+  /\b(?:cat|pet|dog|animal|nut|gluten|allergen)[- ]free\b|\bhypoallergenic\b|\bno (?:cats|pets|animals)\b/i;
+
+/** True when the reply vouches for something being free of an allergen. */
+export function makesHealthClaim(reply: string): boolean {
+  return HEALTH_CLAIM.test(speechOnly(reply));
+}
