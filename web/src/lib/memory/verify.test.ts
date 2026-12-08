@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { buildVerifyMessages, verdictSchema } from "./verify";
+import { buildVerifyMessages, verdictSchema, VERIFY_PROMPT } from "./verify";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 describe("buildVerifyMessages", () => {
   it("shows the model the excerpt and the memory", () => {
@@ -28,5 +30,12 @@ describe("buildVerifyMessages with a custom prompt", () => {
     expect(buildVerifyMessages({ excerpt: "x", memory: "y", prompt: "CUSTOM" })[0].content).toBe(
       "CUSTOM",
     );
+  });
+});
+
+describe("VERIFY_PROMPT", () => {
+  it("is identical to the tested prompt file", () => {
+    const file = readFileSync(resolve("data/prompts/verify-examples.txt"), "utf8").trim();
+    expect(VERIFY_PROMPT).toBe(file);
   });
 });
