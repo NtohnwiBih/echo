@@ -2,7 +2,7 @@ import type { Gateway } from "../gateway/gateway";
 import { selectEvidence } from "./evidence";
 import type { TranscriptLine } from "./extract-prompt";
 import { findSource, groundingProblem } from "./grounding";
-import { calibrateImportance, worthKeeping } from "./importance";
+import { calibrateImportance, retypeMemory, worthKeeping } from "./importance";
 import type { ExtractedMemory } from "./store";
 import { verifyMemory } from "./verify";
 
@@ -78,12 +78,13 @@ export async function refineMemories({
         continue;
       }
     }
-    const importance = calibrateImportance(memory);
+    const type = retypeMemory(memory);
+    const importance = calibrateImportance({ ...memory, type });
     if (!worthKeeping(importance)) {
       dropped.push(`too minor (importance ${importance}): ${memory.content}`);
       continue;
     }
-    kept.push({ ...memory, importance, source: findSource(memory.content, playerTexts) });
+    kept.push({ ...memory, type, importance, source: findSource(memory.content, playerTexts) });
   }
   return { kept, dropped };
 }

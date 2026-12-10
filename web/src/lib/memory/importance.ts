@@ -54,3 +54,8 @@ const PLAYER_NAME = /\bplayer(?:'|\u2019)s name is\b|\bplayer is (?:called|named
 export function isNameMemory(content: string): boolean {
   return PLAYER_NAME.test(content);
 }
+
+/** A memory typed as a promise needs a commitment in its words; without one it is a preference. */
+export function retypeMemory(memory: { type: MemoryType; content: string }): MemoryType {
+  return memory.type === "promise" && !COMMITMENT.test(memory.content) ? "preference" : memory.type;
+}

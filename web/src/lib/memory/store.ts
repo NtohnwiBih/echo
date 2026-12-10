@@ -3,6 +3,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { toVectorLiteral } from "../content/vector";
 import type { Gateway } from "../gateway/gateway";
 import type { ExtractedMemories } from "./schema";
+import { isNearDuplicate } from "./similar";
 
 export type ExtractedMemory = ExtractedMemories["memories"][number] & { source?: string | null };
 
@@ -19,6 +20,25 @@ export function isDuplicate(
   return typeof score === "number" && score >= threshold;
 }
 
+/** Drops memories that repeat one already stored, or one earlier in the same batch, judged by their words. */
+export function filterNewMemories<T extends { content: string }>(
+  existing: string[],
+  incoming: T[],
+): { fresh: T[]; repeats: T[] } {
+  const known = [...existing];
+  const fresh: T[] = [];
+  const repeats: T[] = [];
+  for (const memory of incoming) {
+    if (known.some((text) => isNearDuplicate(text, memory.content))) {
+      repeats.push(memory);
+      continue;
+    }
+    known.push(memory.content);
+    fresh.push(memory);
+  }
+  return { fresh, repeats };
+}
+
 type SaveArgs = {
   prisma: PrismaClient;
   gateway: Gateway;
@@ -30,7 +50,7 @@ type SaveArgs = {
   embedModel: string;
 };
 
-/** Embeds each memory and saves it, unless this user and character already hold nearly the same one. */
+/** Embeds each new memory and saves it, unless this user and character already hold nearly the same one. */
 export async function saveMemories({
   prisma,
   gateway,
@@ -43,15 +63,26 @@ export async function saveMemories({
 }: SaveArgs): Promise<{ saved: number; skipped: number }> {
   if (memories.length === 0) return { saved: 0, skipped: 0 };
 
-  // Memories are written like documents, so no query prefix.
-  const vectors = await gateway.embedDocuments(memories.map((m) => m.content));
-  let saved = 0;
-  let skipped = 0;
+  // First by words, with no model call: the cheap check goes first.
+  const existing = await prisma.memory.findMany({
+    where: { userId, characterId, status: "active" },
+    select: { content: true },
+  });
+  const { fresh, repeats } = filterNewMemories(
+    existing.map((m) => m.content),
+    memories,
+  );
+  let skipped = repeats.length;
+  if (fresh.length === 0) return { saved: 0, skipped };
 
-  for (const [index, memory] of memories.entries()) {
+  // Memories are written like documents, so no query prefix.
+  const vectors = await gateway.embedDocuments(fresh.map((m) => m.content));
+  let saved = 0;
+
+  for (const [index, memory] of fresh.entries()) {
     const literal = toVectorLiteral(vectors[index]);
 
-    // Only this user's memories of this character are compared: nobody else's.
+    // Then by meaning. Only this user's memories of this character are compared: nobody else's.
     const nearest = await prisma.$queryRaw<{ score: number }[]>`
       SELECT 1 - (embedding <=> ${literal}::vector) AS score
       FROM "Memory"

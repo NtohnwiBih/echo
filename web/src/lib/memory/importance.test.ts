@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { calibrateImportance, isHealthMemory, isNameMemory, worthKeeping } from "./importance";
+import {
+  calibrateImportance,
+  isHealthMemory,
+  isNameMemory,
+  retypeMemory,
+  worthKeeping,
+} from "./importance";
 
 const rate = (
   type: Parameters<typeof calibrateImportance>[0]["type"],
@@ -82,5 +88,24 @@ describe("isHealthMemory and isNameMemory", () => {
     expect(isNameMemory("The player is called Toni.")).toBe(true);
     expect(isNameMemory("The player's brother's name is Daniel.")).toBe(false);
     expect(isNameMemory("Toni has a brother named Daniel")).toBe(false);
+  });
+});
+
+describe("retypeMemory", () => {
+  it("keeps a real promise as a promise", () => {
+    expect(
+      retypeMemory({ type: "promise", content: "The player will bring the footage tomorrow." }),
+    ).toBe("promise");
+  });
+  it("turns a promise with no commitment into a preference", () => {
+    expect(
+      retypeMemory({
+        type: "promise",
+        content: "The player is looking for areas that are not pet-friendly.",
+      }),
+    ).toBe("preference");
+  });
+  it("leaves other types alone", () => {
+    expect(retypeMemory({ type: "fact", content: "The player has a cat." })).toBe("fact");
   });
 });

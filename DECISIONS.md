@@ -154,6 +154,20 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 ## 029: Memory management comes before any real tester
 **Decision:** a player can list, edit and delete their memories. Delete removes the row and its embedding. Edit re-embeds and marks the memory as written by the player. Every query includes the user id, and a script checks this against real rows.
 
+## 030: The player can see, edit and delete what characters remember
+**Decision:** a memory page grouped by character, showing the message each memory came from, with edit, delete and "forget everything this character knows". Both destructive actions ask first. Server actions check their arguments and use the same user-scoped queries as the checks. It uses the dev user, so it must not be deployed until accounts exist (Phase 2).
+**Evidence:** manage-check 14/14 PASS on real rows (other players cannot edit or delete; an edit is re-embedded, similarity 0.78 for the new meaning; a delete removes the row).
+**Result:** (add what the page did in the browser)
+
+## 031: The memory page exposed what the SQL did not
+**Evidence:** 13 memories shown to the player included a duplicate pair ("Toni has a brother named Daniel" and "The player's brother's name is Daniel.", similarity 0.80 against a 0.9 threshold), three temporary states saved before the rule existed, and a preference labelled "A promise".
+**Decision:** duplicates are caught by words at save time before the embedding check; a promise with no commitment becomes a preference; a tidy script applies today's rules to old rows (dry run by default, never touches a memory the player edited).
+
+## 032: Style with the project's own mechanism
+**Evidence:** CSS modules, then CSS appended to globals.css, both failed to reach the memory page (the served stylesheet had no .mem-page rule), and two dev servers were running on ports 3000 and 3001. The project uses Tailwind v4 with a @theme block of colour tokens.
+**Decision:** the memory page uses Tailwind utility classes and the project's tokens, like the chat page. No custom CSS.
+**Lesson:** look at how the project already does a thing before choosing a mechanism, and run one server.
+
 ---
 
 ## Benchmarks
