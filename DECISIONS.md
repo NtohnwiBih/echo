@@ -168,6 +168,14 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decision:** the memory page uses Tailwind utility classes and the project's tokens, like the chat page. No custom CSS.
 **Lesson:** look at how the project already does a thing before choosing a mechanism, and run one server.
 
+## 033: Accounts: Google now, Apple later; onboarding after connecting
+**Decision:** sign-in is OAuth only, through Better Auth 1.7.10. Google is live. Apple needs a paid Apple Developer membership and an HTTPS domain (not localhost), and a six-month client-secret token, so it shows as "soon". After connecting, /welcome collects an alias (unique, case-insensitive) and a date of birth; 18 and over, and only the birth year and an adult-confirmed timestamp are stored. Under-age sign-ins are signed out and deleted. Product data lives in our own Profile table. The Google app stays in Testing mode with listed test users as the closed-beta invite list.
+**Open risks:** OAuth tokens are stored in the Account table (review or remove); no rate limit of our own on sign-in; a self-declared date of birth is not age verification.
+
+## 034: The real user replaces the dev user
+**Decision:** every route, page and action reads the user from the session on the server; the id never comes from the browser. A route guard (proxy.ts) redirects signed-out page visits early, and each page, route and action still checks for itself. The memory page and chat require a finished profile. A claim script moves the dev user's conversations and memories to a real account, dry run by default.
+**Still open:** the two dev scripts, rate limiting on sign-in, OAuth tokens in the Account table, Apple.
+
 ---
 
 ## Benchmarks

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { DEV_USER_ID } from "../src/lib/chat/dev-user";
+import { devUserId } from "../src/lib/user-lookup";
 import { gatewayConfig } from "../src/lib/gateway/config";
 import { createGateway } from "../src/lib/gateway/gateway";
 import { createOllamaProvider } from "../src/lib/gateway/ollama";
@@ -20,6 +20,7 @@ const QUESTIONS = [
 ];
 
 async function main() {
+  const userId = await devUserId(prisma);
   const slug = process.argv[2] ?? "mira";
   const character = await prisma.character.findUnique({ where: { slug } });
   if (!character) throw new Error(`character not found: ${slug}`);
@@ -33,7 +34,7 @@ async function main() {
     const found = await searchMemories({
       prisma,
       gateway,
-      userId: DEV_USER_ID,
+      userId,
       characterId: character.id,
       question,
     });

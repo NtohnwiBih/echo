@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEV_USER_ID } from "@/lib/chat/dev-user";
+import { getUser } from "@/lib/session";
 import { loadHistory, resolveConversation } from "@/lib/chat/conversations";
 import { encodeEvent, type ChatEvent } from "@/lib/chat/events";
 import { chatQueue, gateway } from "@/lib/chat/instances";
@@ -21,6 +21,14 @@ const bodySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const user = await getUser();
+  if (!user) return Response.json({ error: "Sign in to chat." }, { status: 401 });
+  const profile = await prisma.profile.findUnique({
+    where: { userId: user.id },
+    select: { userId: true },
+  });
+  if (!profile)
+    return Response.json({ error: "Finish setting up your profile first." }, { status: 403 });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "invalid request" }, { status: 400 });
@@ -34,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   const conversationId = await resolveConversation({
-    userId: DEV_USER_ID,
+    userId: user.id,
     characterId: row.id,
     requestedId,
   });
@@ -70,7 +78,7 @@ export async function POST(request: Request) {
             retrieveMemories({
               prisma,
               gateway,
-              userId: DEV_USER_ID,
+              userId: user.id,
               characterId: row.id,
               question,
             }).catch((error) => {

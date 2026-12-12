@@ -14,6 +14,14 @@ datasource db {
 
 model User {
   id            String         @id @default(cuid())
+  name          String         @default("")
+  email         String         @unique @default(dbgenerated("(gen_random_uuid()::text || '@users.echo.invalid')"))
+  emailVerified Boolean        @default(false)
+  image         String?
+  updatedAt     DateTime       @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  profile       Profile?
   createdAt     DateTime       @default(now())
   conversations Conversation[]
   memories      Memory[]
@@ -121,4 +129,59 @@ model Memory {
   conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
 
   @@index([userId, characterId, status])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@index([identifier])
+}
+
+model Profile {
+  userId           String   @id
+  alias            String
+  aliasKey         String   @unique // the alias in lower case, so Toni and toni cannot both exist
+  birthYear        Int
+  adultConfirmedAt DateTime
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

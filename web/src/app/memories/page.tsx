@@ -3,16 +3,17 @@ import { Suspense } from "react";
 import { MemoryManager, type MemoryGroupItem } from "@/components/memories/memory-manager";
 import { SiteNav } from "@/components/site-nav";
 import { characters } from "@/lib/characters";
-import { DEV_USER_ID } from "@/lib/chat/dev-user";
 import { describeSource, listMemories } from "@/lib/memory/manage";
 import { memoryTier, timeAgo, toSecondPerson } from "@/lib/memory/present";
 import { prisma } from "@/lib/prisma";
+import { requireProfile } from "@/lib/session";
 
 export const metadata = { title: "What they remember · ECHO" };
 
 async function Memories() {
   await connection(); // read the database on each request, never at build time
-  const memories = await listMemories(prisma, DEV_USER_ID);
+  const { user } = await requireProfile(); // signed out goes to /sign-in, no profile goes to /welcome
+  const memories = await listMemories(prisma, user.id);
   const now = new Date();
 
   // Every character appears, even one that remembers nothing yet.

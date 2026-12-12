@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountMenu } from "@/components/account-menu";
+import { EchoBrand } from "@/components/echo-brand";
 
 const items = [
   { label: "Discover", href: "/" },
@@ -12,15 +15,7 @@ const items = [
 export function SiteNav({ current }: { current: string }) {
   return (
     <header className="flex items-center justify-between py-6">
-      <Link href="/" className="flex items-center gap-3" aria-label="ECHO home">
-        <span
-          aria-hidden
-          className="border-accent/40 grid size-9 place-items-center rounded-full border"
-        >
-          <span className="bg-accent size-2.5 rounded-full" />
-        </span>
-        <span className="font-serif text-xl tracking-[0.3em] text-white">ECHO</span>
-      </Link>
+      <EchoBrand />
 
       <nav
         aria-label="Main"
@@ -56,7 +51,9 @@ export function SiteNav({ current }: { current: string }) {
         })}
       </nav>
 
-      <div className="w-9" aria-hidden />
+      <Suspense fallback={<div className="size-9" aria-hidden />}>
+        <AccountMenu />
+      </Suspense>
     </header>
   );
 }

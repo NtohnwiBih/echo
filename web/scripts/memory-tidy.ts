@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { DEV_USER_ID } from "../src/lib/chat/dev-user";
+import { devUserId } from "../src/lib/user-lookup";
 import { HUMAN_VERSION } from "../src/lib/memory/manage";
 import { planTidy } from "../src/lib/memory/tidy";
 import { prisma } from "../src/lib/prisma";
@@ -9,9 +9,10 @@ import { prisma } from "../src/lib/prisma";
  * Without --apply it only shows what it would do. Never touches memories the player edited.
  */
 async function main() {
+  const userId = await devUserId(prisma);
   const apply = process.argv.includes("--apply");
   const rows = await prisma.memory.findMany({
-    where: { userId: DEV_USER_ID, status: "active" },
+    where: { userId, status: "active" },
     orderBy: { createdAt: "asc" },
   });
   const plan = planTidy(
@@ -43,11 +44,11 @@ async function main() {
     console.log("Dry run. Add --apply to make these changes.");
   } else {
     await prisma.memory.deleteMany({
-      where: { id: { in: plan.remove.map((r) => r.id) }, userId: DEV_USER_ID },
+      where: { id: { in: plan.remove.map((r) => r.id) }, userId },
     });
     for (const item of plan.update) {
       await prisma.memory.updateMany({
-        where: { id: item.id, userId: DEV_USER_ID },
+        where: { id: item.id, userId },
         data: { type: item.type, importance: item.importance },
       });
     }
