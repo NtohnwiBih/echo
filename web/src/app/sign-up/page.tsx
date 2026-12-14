@@ -32,7 +32,10 @@ export default function SignUpPage() {
       <ProviderButtons prefix="With" layout="row" />
       <p className="mt-6 text-xs leading-relaxed text-white/45">
         Echo is for adults, 18 and over. Google or Apple shares your name and email with us. We ask
-        for an alias and your date of birth, and keep the alias and the year.
+        for an alias and your date of birth, and keep the alias and the year.{" "}
+        <Link href="/data" className="text-accent hover:underline">
+          See everything Echo keeps.
+        </Link>
       </p>
       <p className="mt-6 text-center text-sm text-white/55">
         Already have an account?{" "}
