@@ -176,6 +176,10 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decision:** every route, page and action reads the user from the session on the server; the id never comes from the browser. A route guard (proxy.ts) redirects signed-out page visits early, and each page, route and action still checks for itself. The memory page and chat require a finished profile. A claim script moves the dev user's conversations and memories to a real account, dry run by default.
 **Still open:** the two dev scripts, rate limiting on sign-in, OAuth tokens in the Account table, Apple.
 
+## 035: A person can see everything Echo keeps, and delete it
+**Decision:** a /data page lists, from the schema, every kind of data stored (sign-in, profile, conversations, memories, technical logs) and what Echo does not do. Account deletion removes the user, profile, sessions, linked accounts, conversations, messages and memories in one transaction, confirmed by typing the alias; call logs stay without any link to a message. A check script proves the deletion against real rows, that another person's data is untouched, and that no table with a userId has been forgotten.
+**Open:** backups, a contact address for data requests, the training-data promise, OAuth tokens kept in the Account table, Apple sign-in.
+
 ---
 
 ## Benchmarks

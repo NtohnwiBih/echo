@@ -3,7 +3,12 @@ import { devUserId } from "../src/lib/user-lookup";
 import { gatewayConfig } from "../src/lib/gateway/config";
 import { createGateway } from "../src/lib/gateway/gateway";
 import { createOllamaProvider } from "../src/lib/gateway/ollama";
-import { MEMORY_RETRIEVAL, pickMemories, searchMemories } from "../src/lib/memory/retrieve";
+import {
+  MEMORY_RETRIEVAL,
+  pickMemories,
+  searchMemories,
+  touchesHealth,
+} from "../src/lib/memory/retrieve";
 import { prisma } from "../src/lib/prisma";
 
 /** Usage: npx tsx scripts/probe-memory.ts [character slug]. A * marks a memory that would be used. */
@@ -38,7 +43,7 @@ async function main() {
       characterId: character.id,
       question,
     });
-    const picked = new Set(pickMemories(found, MEMORY_RETRIEVAL).map((m) => m.id));
+    const picked = new Set(pickMemories(found, MEMORY_RETRIEVAL, touchesHealth(question)).map((m) => m.id));
     console.log(`\n${question}`);
     for (const m of found.slice(0, 4)) {
       console.log(
