@@ -31,7 +31,10 @@
     "memory:tidy": "tsx scripts/memory-tidy.ts",
     "claim:dev": "tsx scripts/claim-dev-data.ts",
     "check:auth": "tsx scripts/auth-check.ts",
-    "check:delete": "tsx scripts/account-delete-check.ts"
+    "check:delete": "tsx scripts/account-delete-check.ts",
+    "check:thread": "tsx scripts/thread-check.ts",
+    "memory:explain": "tsx scripts/memory-explain.ts",
+    "check:migrations": "bash scripts/check-migrations.sh"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

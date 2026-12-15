@@ -1,9 +1,24 @@
 import { useReducer, useRef } from "react";
 import { streamChat } from "@/lib/chat/client";
-import { chatReducer, initialState } from "@/lib/chat/state";
+import { chatReducer, makeInitialState, type UiMessage } from "@/lib/chat/state";
 
-export function useChat({ character, opening }: { character: string; opening: string }) {
-  const [state, dispatch] = useReducer(chatReducer, opening, initialState);
+export function useChat({
+  character,
+  opening,
+  thread,
+  conversationId,
+}: {
+  character: string;
+  opening: string;
+  thread: UiMessage[];
+  conversationId: string | null;
+}) {
+  // The third argument builds the starting state from the second, once, when the page opens.
+  const [state, dispatch] = useReducer(
+    chatReducer,
+    { opening, thread, conversationId },
+    makeInitialState,
+  );
   const abortRef = useRef<AbortController | null>(null);
 
   async function send(text: string) {

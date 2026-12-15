@@ -126,4 +126,14 @@ describe("buildMessages", () => {
     const messages = buildMessages({ character: mira, facts: [], userMessage: "Hi" });
     expect(messages[messages.length - 1].content).toContain(NO_MEMORY_BLOCK);
   });
+
+  it("tells the character the alias the player chose", () => {
+    const messages = buildMessages({
+      character: mira,
+      facts: [],
+      playerAlias: "Dime",
+      userMessage: "Hi",
+    });
+    expect(messages[messages.length - 1].content).toContain("The player's name is Dime.");
+  });
 });

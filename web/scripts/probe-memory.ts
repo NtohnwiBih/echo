@@ -43,7 +43,9 @@ async function main() {
       characterId: character.id,
       question,
     });
-    const picked = new Set(pickMemories(found, MEMORY_RETRIEVAL, touchesHealth(question)).map((m) => m.id));
+    const picked = new Set(
+      pickMemories(found, MEMORY_RETRIEVAL, touchesHealth(question)).map((m) => m.id),
+    );
     console.log(`\n${question}`);
     for (const m of found.slice(0, 4)) {
       console.log(

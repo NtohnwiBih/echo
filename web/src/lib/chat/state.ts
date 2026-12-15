@@ -95,3 +95,23 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return { ...state, status: "idle", ahead: 0 };
   }
 }
+
+/** The state when the page opens: the saved thread if there is one, otherwise the scripted opening. */
+export function makeInitialState({
+  opening,
+  thread,
+  conversationId,
+}: {
+  opening: string;
+  thread: UiMessage[];
+  conversationId?: string | null;
+}): ChatState {
+  if (thread.length === 0) return initialState(opening);
+  return {
+    messages: thread,
+    status: "idle",
+    ahead: 0,
+    conversationId: conversationId ?? undefined,
+    error: null,
+  };
+}

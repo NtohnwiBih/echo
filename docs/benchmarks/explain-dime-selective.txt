@@ -1,0 +1,52 @@
+
+> echo-web@0.1.0 memory:explain
+> tsx scripts/memory-explain.ts bihdime@gmail.com 8h2khm --prompt data/prompts/extract-selective.txt
+
+Conversation ...8h2khm with Mira, 13 messages
+
+What the player said:
+  1. I am Dime
+  2. Exploring, i place my finger on the map and found myself here
+  3. People seem tense. What's going on?
+  4. interesting, hope i still have a good time with all the tension
+  5. can you remember my name and how i found myseld here
+  6. I said my name is Toni
+  7. sorry i meant Dime
+
+The model extracted 12 (92 s):
+  [fact, 5] The player's name is Dime.
+  [fact, 5] The player arrived in Aetheria today.
+  [fact, 4] The player found themselves in Aetheria by placing their finger on a map.
+  [fact, 4] The player is a newcomer to Aetheria.
+  [fact, 3] The player is exploring Aetheria.
+  [fact, 4] There is a city engineer missing in Aetheria.
+  [fact, 3] The player is concerned about the tension in Aetheria.
+  [fact, 3] The player hopes to have a good time in Aetheria despite the tension.
+  [fact, 3] The player is interested in the case of the missing city engineer.
+  [fact, 3] Mira is investigating the case of the missing city engineer.
+  [fact, 2] Aetheria can be overwhelming for newcomers.
+  [fact, 2] The best way to experience Aetheria is to take in the little things.
+
+Kept 3:
+  [fact, 4] The player's name is Dime.
+  [fact, 3] The player found themselves in Aetheria by placing their finger on a map.
+  [fact, 3] The player hopes to have a good time in Aetheria despite the tension.
+
+Dropped 9:
+  no message from the player mentions it: The player arrived in Aetheria today.
+  no message from the player mentions it: The player is a newcomer to Aetheria.
+  too minor (importance 2): The player is exploring Aetheria.
+  no message from the player mentions it: There is a city engineer missing in Aetheria.
+  no message from the player mentions it: Mira is investigating the case of the missing city engineer.
+  too minor (importance 2): Aetheria can be overwhelming for newcomers.
+  no message from the player mentions it: The best way to experience Aetheria is to take in the little things.
+  not supported by what the player said: The player is concerned about the tension in Aetheria.
+  not supported by what the player said: The player is interested in the case of the missing city engineer.
+
+Closest pairs among what the model extracted:
+  0.92  The player arrived in Aetheria today.  |  The player is a newcomer to Aetheria.
+  0.91  The player is a newcomer to Aetheria.  |  The player is exploring Aetheria.
+  0.90  The player is concerned about the tension in Aet  |  The player hopes to have a good time in Aetheria
+  0.89  The player found themselves in Aetheria by placi  |  The player is exploring Aetheria.
+  0.89  The player arrived in Aetheria today.  |  The player is exploring Aetheria.
+  0.87  The player is a newcomer to Aetheria.  |  The player hopes to have a good time in Aetheria

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { Gateway } from "../gateway/gateway";
 import type { TranscriptLine } from "./extract-prompt";
-import { dedupeBatch, refineMemories } from "./pipeline";
+import { dedupeBatch, refineMemories, repeatsAlias } from "./pipeline";
 import { MemoryType } from "./schema";
 
 function fakeGateway(supported: boolean) {
@@ -108,6 +108,70 @@ describe("refineMemories", () => {
     );
     expect(kept[0]).toMatchObject({ type: "preference", importance: 3 });
   });
+
+  it("keeps only the most important memories when there is a cap", async () => {
+    const { gateway } = fakeGateway(true);
+    const { kept, dropped } = await run(
+      gateway,
+      [
+        memory("The player likes cats.", 3),
+        memory("The player has a cat allergy."),
+        memory("The player saw a cat.", 3),
+        memory("The player's name is Toni.", 4),
+      ],
+      { maxKept: 2 },
+    );
+    expect(kept.map((m) => m.content)).toEqual([
+      "The player has a cat allergy.",
+      "The player's name is Toni.",
+    ]);
+    expect(dropped.filter((d) => d.includes("most important"))).toHaveLength(2);
+  });
+
+  it("does not spend the verifier on memories beyond the cap", async () => {
+    const { gateway, state } = fakeGateway(true);
+    await run(
+      gateway,
+      [
+        memory("The player likes cats.", 3),
+        memory("The player has a cat allergy."),
+        memory("The player saw a cat.", 3),
+      ],
+      { maxKept: 1 },
+    );
+    expect(state.calls).toBe(1);
+  });
+
+  it("drops a name memory that only repeats the alias, without asking the model", async () => {
+    const { gateway, state } = fakeGateway(true);
+    const { kept, dropped } = await run(gateway, [memory("The player's name is Toni.", 4)], {
+      knownAlias: "Toni",
+    });
+    expect(kept).toEqual([]);
+    expect(dropped[0]).toContain("already known");
+    expect(state.calls).toBe(0);
+  });
+
+  it("keeps a name the player gives that is not the alias", async () => {
+    const { gateway } = fakeGateway(true);
+    const { kept } = await run(gateway, [memory("The player's name is Toni.", 4)], {
+      knownAlias: "Dime",
+    });
+    expect(kept).toHaveLength(1);
+  });
+
+  it("does not keep a casual plan as a promise", async () => {
+    const { gateway } = fakeGateway(true);
+    const { kept, dropped } = await run(
+      gateway,
+      [memory("The player will try the noodle stall later.", 4, "promise")],
+      {
+        transcript: [{ speaker: "player", text: "Nice, I'll try the noodle stall later." }],
+      },
+    );
+    expect(kept).toEqual([]);
+    expect(dropped[0]).toContain("too minor");
+  });
 });
 
 describe("dedupeBatch", () => {
@@ -115,5 +179,19 @@ describe("dedupeBatch", () => {
     expect(
       dedupeBatch([{ content: "The player is Toni." }, { content: "the player is toni" }]),
     ).toHaveLength(1);
+  });
+});
+
+describe("repeatsAlias", () => {
+  it("recognises the alias as the player's name", () => {
+    expect(repeatsAlias("The player's name is Dime.", "Dime")).toBe(true);
+    expect(repeatsAlias("The player is called dime.", "Dime")).toBe(true);
+  });
+  it("does not touch other memories, or a different name", () => {
+    expect(repeatsAlias("The player has a brother named Dime.", "Dime")).toBe(false);
+    expect(repeatsAlias("The player's name is Toni.", "Dime")).toBe(false);
+  });
+  it("does nothing without an alias", () => {
+    expect(repeatsAlias("The player's name is Dime.")).toBe(false);
   });
 });

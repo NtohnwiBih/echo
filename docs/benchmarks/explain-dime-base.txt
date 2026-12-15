@@ -1,0 +1,46 @@
+
+> echo-web@0.1.0 memory:explain
+> tsx scripts/memory-explain.ts bihdime@gmail.com 8h2khm
+
+Conversation ...8h2khm with Mira, 13 messages
+
+What the player said:
+  1. I am Dime
+  2. Exploring, i place my finger on the map and found myself here
+  3. People seem tense. What's going on?
+  4. interesting, hope i still have a good time with all the tension
+  5. can you remember my name and how i found myseld here
+  6. I said my name is Toni
+  7. sorry i meant Dime
+
+The model extracted 9 (90 s):
+  [fact, 5] The player's name is Dime.
+  [fact, 5] The player arrived in Aetheria today.
+  [fact, 5] The player found themselves in Aetheria by placing their finger on a map.
+  [preference, 3] The player wants to have a good time in Aetheria.
+  [emotion, 2] The player is hopeful about having a good time in Aetheria.
+  [fact, 4] The city engineer went missing.
+  [fact, 4] Mira is investigating the missing city engineer's case.
+  [preference, 2] The player prefers to take in the little things in Aetheria.
+  [fact, 5] The player's name is actually Dime, not Toni.
+
+Kept 2:
+  [fact, 4] The player's name is Dime.
+  [fact, 3] The player found themselves in Aetheria by placing their finger on a map.
+
+Dropped 7:
+  no message from the player mentions it: The player arrived in Aetheria today.
+  too minor (importance 2): The player is hopeful about having a good time in Aetheria.
+  no message from the player mentions it: The city engineer went missing.
+  no message from the player mentions it: Mira is investigating the missing city engineer's case.
+  no message from the player mentions it: The player prefers to take in the little things in Aetheria.
+  not supported by what the player said: The player's name is actually Dime, not Toni.
+  not supported by what the player said: The player wants to have a good time in Aetheria.
+
+Closest pairs among what the model extracted:
+  0.97  The player wants to have a good time in Aetheria  |  The player is hopeful about having a good time i
+  0.89  The player arrived in Aetheria today.  |  The player is hopeful about having a good time i
+  0.89  The player is hopeful about having a good time i  |  The player prefers to take in the little things 
+  0.88  The player wants to have a good time in Aetheria  |  The player prefers to take in the little things 
+  0.88  The player arrived in Aetheria today.  |  The player wants to have a good time in Aetheria
+  0.84  The player's name is Dime.  |  The player's name is actually Dime, not Toni.

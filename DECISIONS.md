@@ -180,6 +180,16 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decision:** a /data page lists, from the schema, every kind of data stored (sign-in, profile, conversations, memories, technical logs) and what Echo does not do. Account deletion removes the user, profile, sessions, linked accounts, conversations, messages and memories in one transaction, confirmed by typing the alias; call logs stay without any link to a message. A check script proves the deletion against real rows, that another person's data is untouched, and that no table with a userId has been forgotten.
 **Open:** backups, a contact address for data requests, the training-data promise, OAuth tokens kept in the Account table, Apple sign-in.
 
+## 036: Characters know the alias; the memory job runs inside the server
+**Evidence:** on a second account, "can you remember my name and how I found myself here" got "I don't recall", correctly and with no invention. The conversation had not been read: the job is a separate command that nothing starts, it waits for five quiet minutes by design, and the character reads only the last four messages, so a fact from message one is gone by message six.
+**Decision:** the alias chosen at onboarding goes into the prompt from the first message (it only holds letters, numbers and underscores, so it is safe there). The memory job starts with the server through instrumentation, runs every minute, skips a round when someone chatted in the last 20 seconds, and cannot start twice. A rolling conversation summary is the next piece, for recall inside one sitting.
+**Open:** the job can slow a chat that starts while it is already running; no queue is shared between them yet.
+
+## 037: What "important" looks like in a real chat
+**Evidence:** after one short chat, a second account held seven memories: the name (already known from the profile), how the chat began ("found themselves by placing their finger on a map"), two empty statements ("interested in Aetheria", "prefers a city that fits their needs"), and one idea saved three times in different words (relocating). They were saved before the alias rule, the five-memory cap and the stricter promise rule existed.
+**Decision:** a memory tool (memory:explain) shows what the model extracts and what each rule does with it on a real conversation, saving nothing. The extraction prompt and any new rule are chosen from that evidence and the eval, not by guessing.
+**Result:** (add the explain output and the eval summaries)
+
 ---
 
 ## Benchmarks

@@ -109,3 +109,16 @@ describe("retypeMemory", () => {
     expect(retypeMemory({ type: "fact", content: "The player has a cat." })).toBe("fact");
   });
 });
+
+describe("commitments", () => {
+  it("does not treat a casual plan as a promise", () => {
+    expect(
+      retypeMemory({ type: "promise", content: "The player will try the noodle stall later." }),
+    ).toBe("preference");
+  });
+  it("treats a plan with a date as a promise", () => {
+    expect(
+      retypeMemory({ type: "promise", content: "The player will visit Lena on Friday." }),
+    ).toBe("promise");
+  });
+});

@@ -27,3 +27,22 @@ describe("buildMemoryBlock", () => {
     expect(buildMemoryBlock([{ content: "The player's name is Toni." }])).not.toContain("health");
   });
 });
+
+describe("buildMemoryBlock with an alias", () => {
+  it("states the player's name even when nothing else is remembered", () => {
+    const block = buildMemoryBlock([], "Dime");
+    expect(block).toContain("The player's name is Dime.");
+    expect(block).not.toBe(NO_MEMORY_BLOCK);
+  });
+
+  it("lists the alias together with the memories", () => {
+    expect(buildMemoryBlock([{ content: "The player has a cat allergy." }], "Dime")).toContain(
+      "- The player's name is Dime.",
+    );
+  });
+
+  it("does not say the name twice when a memory already holds it", () => {
+    const block = buildMemoryBlock([{ content: "The player's name is Dime." }], "Dime");
+    expect(block.match(/name is Dime/g)).toHaveLength(1);
+  });
+});

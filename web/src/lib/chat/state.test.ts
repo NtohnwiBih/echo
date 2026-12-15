@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { ChatEvent } from "./events";
-import { chatReducer, initialState, type ChatState } from "./state";
+import { chatReducer, initialState, makeInitialState, type ChatState } from "./state";
 
 const run = (state: ChatState, ...events: ChatEvent[]) =>
   events.reduce((current, event) => chatReducer(current, { type: "event", event }), state);
@@ -101,5 +101,25 @@ describe("chatReducer", () => {
     const snapshot = JSON.stringify(before);
     run(before, start, { type: "delta", text: "x" });
     expect(JSON.stringify(before)).toBe(snapshot);
+  });
+});
+
+describe("makeInitialState", () => {
+  const thread = [
+    { id: "a", role: "assistant" as const, text: "Hello." },
+    { id: "b", role: "user" as const, text: "Hi" },
+  ];
+
+  it("shows the saved thread and remembers its conversation", () => {
+    const state = makeInitialState({ opening: "Scripted.", thread, conversationId: "c1" });
+    expect(state.messages).toEqual(thread);
+    expect(state.conversationId).toBe("c1");
+    expect(state.status).toBe("idle");
+  });
+
+  it("falls back to the scripted opening when nothing is saved", () => {
+    const state = makeInitialState({ opening: "Scripted.", thread: [], conversationId: null });
+    expect(state.messages).toEqual([{ id: "opening", role: "assistant", text: "Scripted." }]);
+    expect(state.conversationId).toBeUndefined();
   });
 });

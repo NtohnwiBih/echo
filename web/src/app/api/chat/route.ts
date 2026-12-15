@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { markChatActivity } from "@/lib/activity";
 import { getUser } from "@/lib/session";
 import { loadHistory, resolveConversation } from "@/lib/chat/conversations";
 import { encodeEvent, type ChatEvent } from "@/lib/chat/events";
@@ -25,10 +26,11 @@ export async function POST(request: Request) {
   if (!user) return Response.json({ error: "Sign in to chat." }, { status: 401 });
   const profile = await prisma.profile.findUnique({
     where: { userId: user.id },
-    select: { userId: true },
+    select: { alias: true },
   });
   if (!profile)
     return Response.json({ error: "Finish setting up your profile first." }, { status: 403 });
+  markChatActivity();
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "invalid request" }, { status: 400 });
@@ -101,6 +103,7 @@ export async function POST(request: Request) {
                 character,
                 facts: world,
                 persona,
+                playerAlias: profile.alias,
                 memories,
                 sceneNotes: buildSceneNotes({
                   role: "newcomer",

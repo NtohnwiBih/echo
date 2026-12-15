@@ -3,23 +3,23 @@ import { gatewayConfig } from "../gateway/config";
 import { ExtractError, type Gateway } from "../gateway/gateway";
 import { buildExtractionMessages, EXTRACTION_PROMPT_VERSION } from "./extract-prompt";
 import { isQuiet, newMessages, toTranscript, type StoredMessage } from "./pending";
+import { MAX_NEW_PER_RUN, refineMemories } from "./pipeline";
 import { extractedMemorySchema } from "./schema";
 import { saveMemories } from "./store";
-import { refineMemories } from "./pipeline";
 
 export type JobRow = {
   conversationId: string;
   status: "extracted" | "waiting" | "nothing-new" | "failed";
   saved: number;
   skipped: number;
-  detail?: string;
   dropped: string[];
+  detail?: string;
 };
 
 /**
- * Reads conversations that have gone quiet and saves what the player told the
- * character. Safe to run again and again: a conversation is only read once past
- * the last message already read, and the position only moves on success.
+ * Reads conversations that have gone quiet and saves what the player told the character, keeping
+ * only the most important few. Safe to run again and again: a conversation is only read past the
+ * last message already read, and the position only moves on success.
  */
 export async function extractPending({
   prisma,
@@ -39,9 +39,19 @@ export async function extractPending({
       character: { select: { name: true } },
       messages: { orderBy: { createdAt: "asc" } },
     },
-    orderBy: { createdAt: "asc" },
-    take: 50, // plenty for development; a real queue replaces this later
+    orderBy: { createdAt: "desc" }, // the latest conversations: a long thread stays near the top
+    take: 50, // plenty for a closed beta; a real queue replaces this later
   });
+
+  // The alias each player chose, so a name memory that only repeats it is not saved.
+  const aliases = new Map(
+    (
+      await prisma.profile.findMany({
+        where: { userId: { in: [...new Set(conversations.map((c) => c.userId))] } },
+        select: { userId: true, alias: true },
+      })
+    ).map((profile): [string, string] => [profile.userId, profile.alias]),
+  );
 
   const rows: JobRow[] = [];
 
@@ -53,12 +63,7 @@ export async function extractPending({
       createdAt: m.createdAt,
     }));
     const fresh = newMessages(messages, conversation.extractedThrough);
-    const row = {
-      conversationId: conversation.id,
-      saved: 0,
-      skipped: 0,
-      dropped: [] as string[],
-    };
+    const row = { conversationId: conversation.id, saved: 0, skipped: 0, dropped: [] as string[] };
 
     if (!fresh.some((m) => m.role === "USER")) {
       rows.push({ ...row, status: "nothing-new" });
@@ -84,6 +89,8 @@ export async function extractPending({
         transcript: toTranscript(fresh),
         characterName: conversation.character.name,
         allowedNames,
+        knownAlias: aliases.get(conversation.userId),
+        maxKept: MAX_NEW_PER_RUN,
       });
 
       const result = await saveMemories({
@@ -100,12 +107,7 @@ export async function extractPending({
         where: { id: conversation.id },
         data: { extractedThrough: last.createdAt },
       });
-      rows.push({
-        ...row,
-        ...result,
-        dropped,
-        status: "extracted",
-      });
+      rows.push({ ...row, ...result, dropped, status: "extracted" });
     } catch (e) {
       // The position does not move, so the next run tries again.
       const detail =

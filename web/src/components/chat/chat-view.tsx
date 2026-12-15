@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { parseSegments } from "@/lib/chat/segments";
+import type { UiMessage } from "@/lib/chat/state"; // NEW
 import { useChat } from "./use-chat";
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
   subtitle: string;
   opening: string;
   suggestions: string[];
+  thread: UiMessage[]; // NEW: the saved messages, oldest first
+  conversationId: string | null; // NEW: the conversation they belong to
 };
 
 /** Shows spoken text normally and *actions* in grey italics. */
@@ -30,17 +33,29 @@ function Segments({ text }: { text: string }) {
   );
 }
 
-export function ChatView({ slug, name, subtitle, opening, suggestions }: Props) {
-  const { state, send, stop } = useChat({ character: slug, opening });
+export function ChatView({
+  slug,
+  name,
+  subtitle,
+  opening,
+  suggestions,
+  thread,
+  conversationId,
+}: Props) {
+  const { state, send, stop } = useChat({ character: slug, opening, thread, conversationId }); // NEW
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const firstScroll = useRef(true); // NEW
   const busy = state.status !== "idle";
+  const hasPlayerMessage = state.messages.some((message) => message.role === "user"); // NEW
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
-      behavior: state.status === "streaming" ? "auto" : "smooth",
+      // NEW: jump straight to the newest message when the page opens, instead of scrolling through the history
+      behavior: firstScroll.current || state.status === "streaming" ? "auto" : "smooth",
       block: "end",
     });
+    firstScroll.current = false;
   }, [state.messages, state.status]);
 
   function submit(text: string) {
@@ -57,14 +72,14 @@ export function ChatView({ slug, name, subtitle, opening, suggestions }: Props) 
   if (state.status === "queued" && state.ahead > 0) {
     statusText = `${name} is talking with someone else. You are number ${state.ahead + 1} in line.`;
   } else if (state.status === "queued" || waitingForFirstWord) {
-    statusText = `${name} is thinking…`;
+    statusText = `${name} is thinking\u2026`;
   }
 
   return (
     <main className="mx-auto flex h-dvh max-w-3xl flex-col px-4">
       <header className="border-line flex items-center gap-3 border-b py-4">
         <Link href="/" aria-label="Back" className="text-muted hover:text-text">
-          ←
+          {"\u2190"}
         </Link>
         <div
           aria-hidden
@@ -107,20 +122,21 @@ export function ChatView({ slug, name, subtitle, opening, suggestions }: Props) 
       </div>
 
       <div className="pb-4">
-        {!busy && (
-          <div className="mb-3 flex flex-wrap gap-2">
-            {suggestions.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => submit(suggestion)}
-                className="border-line text-muted hover:border-accent/60 hover:text-text rounded-full border px-3 py-1.5 text-sm"
-              >
-                {suggestion}
-              </button>
-            ))}
-          </div>
-        )}
+        {!busy &&
+          !hasPlayerMessage && ( // NEW: the suggestion chips are for a first message only
+            <div className="mb-3 flex flex-wrap gap-2">
+              {suggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => submit(suggestion)}
+                  className="border-line text-muted hover:border-accent/60 hover:text-text rounded-full border px-3 py-1.5 text-sm"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -132,7 +148,7 @@ export function ChatView({ slug, name, subtitle, opening, suggestions }: Props) 
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={1000}
-            placeholder="Speak, or *describe an action*…"
+            placeholder={`Speak, or *describe an action*\u2026`}
             aria-label={`Message to ${name}`}
             className="placeholder:text-muted min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none"
           />

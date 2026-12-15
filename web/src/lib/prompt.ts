@@ -48,15 +48,18 @@ type Args = {
   history?: ChatMessage[];
   /** Short situational instructions from the backend, placed next to the player's words. */
   sceneNotes?: string[];
+  /** What the character remembers about this player. */
+  memories?: { content: string }[];
+  /** The alias the player chose: characters know it from the start. */
+  playerAlias?: string;
   userMessage: string;
   preamble?: string;
-  memories?: { content: string }[];
 };
 
 /**
  * Stable system prompt first, then the conversation so far, then one last
- * message carrying the facts retrieved for this question, any scene notes,
- * and the player's words.
+ * message carrying the facts retrieved for this question, what the character
+ * remembers, any scene notes, and the player's words.
  */
 export function buildMessages({
   character,
@@ -64,9 +67,10 @@ export function buildMessages({
   persona = [],
   history = [],
   sceneNotes = [],
+  memories = [],
+  playerAlias,
   userMessage,
   preamble,
-  memories = [],
 }: Args): ChatMessage[] {
   const notes = sceneNotes.length
     ? `Scene notes:\n${sceneNotes.map((note) => `- ${note}`).join("\n")}\n\n`
@@ -76,7 +80,7 @@ export function buildMessages({
     ...history,
     {
       role: "user",
-      content: `${buildKnowledgeBlock(facts, persona)}\n\n${buildMemoryBlock(memories)}\n\n${notes}The player says: ${userMessage}`,
+      content: `${buildKnowledgeBlock(facts, persona)}\n\n${buildMemoryBlock(memories, playerAlias)}\n\n${notes}The player says: ${userMessage}`,
     },
   ];
 }

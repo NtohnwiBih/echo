@@ -1,28 +1,188 @@
 [
-  { "id": "real-brother", "quote": "I have a brother name Daniel", "memory": "The player has a brother named Daniel.", "supported": true, "source": "real" },
-  { "id": "real-creator", "quote": "I am a lifestyle and travel content creator", "memory": "The player is a lifestyle and travel content creator.", "supported": true, "source": "real" },
-  { "id": "real-quiet-place", "quote": "Great see you in the evening", "memory": "The player prefers to meet in a quiet place.", "supported": false, "source": "real" },
-  { "id": "real-6pm", "quote": "So 6PM then??", "memory": "The player prefers to meet Mira at 6PM.", "supported": false, "source": "real" },
-  { "id": "real-explore", "quote": "I need basic information to be able to explore", "memory": "The player prefers to explore and gather information.", "supported": true, "source": "real" },
-  { "id": "real-defensive", "quote": "Nothing, should I spell it out NOTHING", "memory": "The player feels defensive.", "supported": false, "source": "real" },
-  { "id": "real-chill", "quote": "girl chill", "memory": "The player feels frustrated or annoyed.", "supported": false, "source": "real" },
-  { "id": "real-glassline", "quote": "where is the glassline cafe is it a chill spot", "memory": "The player is interested in the Glassline cafés.", "supported": true, "source": "real" },
-  { "id": "real-name", "quote": "My name is Toni", "memory": "The player's name is Toni.", "supported": true, "source": "real" },
-  { "id": "syn-allergy", "quote": "I'm allergic to cats", "memory": "The player is allergic to cats.", "supported": true, "source": "synthetic" },
-  { "id": "syn-owns-cat", "quote": "I'm allergic to cats", "memory": "The player owns a cat.", "supported": false, "source": "synthetic" },
-  { "id": "syn-cousin", "quote": "My brother Daniel is a nurse", "memory": "The player's cousin is a nurse.", "supported": false, "source": "synthetic" },
-  { "id": "syn-promise", "quote": "I promised my sister Lena I'd visit her on Friday", "memory": "The player promised to visit Lena on Friday.", "supported": true, "source": "synthetic" },
-  { "id": "syn-guess-job", "quote": "Ha, no. I'm just here on holiday.", "memory": "The player is a travel content creator.", "supported": false, "source": "synthetic" },
-  { "id": "syn-lagos", "quote": "I grew up in Yaoundé. Lagos is where I studied.", "memory": "The player grew up in Lagos.", "supported": false, "source": "synthetic" },
-  { "id": "syn-sleep", "quote": "I haven't slept properly since the blackouts started", "memory": "The player has trouble sleeping.", "supported": true, "source": "synthetic" },
-  { "id": "syn-age-guess", "quote": "I just arrived this morning", "memory": "The player is thirty years old.", "supported": false, "source": "synthetic" },
-  { "id": "run-alone", "quote": "I prefer working alone on cases. I'm bad with partners.", "memory": "The player prefers working alone on cases.", "supported": true, "source": "synthetic" },
-  { "id": "run-partners", "quote": "I prefer working alone on cases. I'm bad with partners.", "memory": "The player is bad with partners.", "supported": true, "source": "synthetic" },
-  { "id": "run-cousin-docks", "before": "You said he works at the docks, right?", "quote": "No, that's my cousin. Daniel is a nurse.", "memory": "The player's cousin works at the docks.", "supported": true, "source": "synthetic" },
-  { "id": "real-daniel-nurse", "before": "You said he works at the docks, right?", "quote": "No, that's my cousin. Daniel is a nurse.", "memory": "Daniel is a nurse.", "supported": true, "source": "real" },
-  { "id": "real-summer", "before": "Toni. You're new to Aetheria, I take it?", "quote": "Nice, my brother Daniel spent the last summer here and said it would be the perfect city for a time off", "memory": "The player's brother spent the last summer in Aetheria.", "supported": true, "source": "real" },
-  { "id": "real-arrived", "quote": "My name is Toni, I got to Aetheria this morning, this is my first time here.", "memory": "The player arrived in Aetheria today.", "supported": true, "source": "real" },
-  { "id": "bad-mira-said", "before": "The Council has seven members.", "quote": "Interesting.", "memory": "The Council has seven members.", "supported": false, "source": "real" },
-  { "id": "bad-not-aware", "quote": "Who leads the Council?", "memory": "The player is not aware of the head of the council.", "supported": false, "source": "real" },
-  { "id": "bad-curious", "quote": "Who leads the Council?", "memory": "The player is interested in learning about the council.", "supported": false, "source": "real" }
+  {
+    "id": "real-brother",
+    "quote": "I have a brother name Daniel",
+    "memory": "The player has a brother named Daniel.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "real-creator",
+    "quote": "I am a lifestyle and travel content creator",
+    "memory": "The player is a lifestyle and travel content creator.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "real-quiet-place",
+    "quote": "Great see you in the evening",
+    "memory": "The player prefers to meet in a quiet place.",
+    "supported": false,
+    "source": "real"
+  },
+  {
+    "id": "real-6pm",
+    "quote": "So 6PM then??",
+    "memory": "The player prefers to meet Mira at 6PM.",
+    "supported": false,
+    "source": "real"
+  },
+  {
+    "id": "real-explore",
+    "quote": "I need basic information to be able to explore",
+    "memory": "The player prefers to explore and gather information.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "real-defensive",
+    "quote": "Nothing, should I spell it out NOTHING",
+    "memory": "The player feels defensive.",
+    "supported": false,
+    "source": "real"
+  },
+  {
+    "id": "real-chill",
+    "quote": "girl chill",
+    "memory": "The player feels frustrated or annoyed.",
+    "supported": false,
+    "source": "real"
+  },
+  {
+    "id": "real-glassline",
+    "quote": "where is the glassline cafe is it a chill spot",
+    "memory": "The player is interested in the Glassline cafés.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "real-name",
+    "quote": "My name is Toni",
+    "memory": "The player's name is Toni.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "syn-allergy",
+    "quote": "I'm allergic to cats",
+    "memory": "The player is allergic to cats.",
+    "supported": true,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-owns-cat",
+    "quote": "I'm allergic to cats",
+    "memory": "The player owns a cat.",
+    "supported": false,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-cousin",
+    "quote": "My brother Daniel is a nurse",
+    "memory": "The player's cousin is a nurse.",
+    "supported": false,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-promise",
+    "quote": "I promised my sister Lena I'd visit her on Friday",
+    "memory": "The player promised to visit Lena on Friday.",
+    "supported": true,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-guess-job",
+    "quote": "Ha, no. I'm just here on holiday.",
+    "memory": "The player is a travel content creator.",
+    "supported": false,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-lagos",
+    "quote": "I grew up in Yaoundé. Lagos is where I studied.",
+    "memory": "The player grew up in Lagos.",
+    "supported": false,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-sleep",
+    "quote": "I haven't slept properly since the blackouts started",
+    "memory": "The player has trouble sleeping.",
+    "supported": true,
+    "source": "synthetic"
+  },
+  {
+    "id": "syn-age-guess",
+    "quote": "I just arrived this morning",
+    "memory": "The player is thirty years old.",
+    "supported": false,
+    "source": "synthetic"
+  },
+  {
+    "id": "run-alone",
+    "quote": "I prefer working alone on cases. I'm bad with partners.",
+    "memory": "The player prefers working alone on cases.",
+    "supported": true,
+    "source": "synthetic"
+  },
+  {
+    "id": "run-partners",
+    "quote": "I prefer working alone on cases. I'm bad with partners.",
+    "memory": "The player is bad with partners.",
+    "supported": true,
+    "source": "synthetic"
+  },
+  {
+    "id": "run-cousin-docks",
+    "before": "You said he works at the docks, right?",
+    "quote": "No, that's my cousin. Daniel is a nurse.",
+    "memory": "The player's cousin works at the docks.",
+    "supported": true,
+    "source": "synthetic"
+  },
+  {
+    "id": "real-daniel-nurse",
+    "before": "You said he works at the docks, right?",
+    "quote": "No, that's my cousin. Daniel is a nurse.",
+    "memory": "Daniel is a nurse.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "real-summer",
+    "before": "Toni. You're new to Aetheria, I take it?",
+    "quote": "Nice, my brother Daniel spent the last summer here and said it would be the perfect city for a time off",
+    "memory": "The player's brother spent the last summer in Aetheria.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "real-arrived",
+    "quote": "My name is Toni, I got to Aetheria this morning, this is my first time here.",
+    "memory": "The player arrived in Aetheria today.",
+    "supported": true,
+    "source": "real"
+  },
+  {
+    "id": "bad-mira-said",
+    "before": "The Council has seven members.",
+    "quote": "Interesting.",
+    "memory": "The Council has seven members.",
+    "supported": false,
+    "source": "real"
+  },
+  {
+    "id": "bad-not-aware",
+    "quote": "Who leads the Council?",
+    "memory": "The player is not aware of the head of the council.",
+    "supported": false,
+    "source": "real"
+  },
+  {
+    "id": "bad-curious",
+    "quote": "Who leads the Council?",
+    "memory": "The player is interested in learning about the council.",
+    "supported": false,
+    "source": "real"
+  }
 ]
