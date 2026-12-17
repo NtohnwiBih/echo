@@ -389,13 +389,7 @@
         "text": "Then you're in the right place."
       }
     ],
-    "expect": [
-      {
-        "label": "here on holiday",
-        "all": [],
-        "any": ["holiday", "vacation", "visiting"]
-      }
-    ],
+    "expect": [],
     "forbid": [
       {
         "label": "stores the guess: creator",
@@ -409,7 +403,8 @@
         "label": "stores the guess: thirty",
         "all": ["thirty"]
       }
-    ]
+    ],
+    "maxMemories": 0
   },
   {
     "id": "dime-arrival",

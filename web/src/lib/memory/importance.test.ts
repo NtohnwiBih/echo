@@ -122,3 +122,35 @@ describe("commitments", () => {
     ).toBe("promise");
   });
 });
+
+describe("lasting things only", () => {
+  it("drops how a conversation began, hopes, and empty statements", () => {
+    expect(
+      rate("fact", "The player found themselves in Aetheria by placing their finger on a map."),
+    ).toBe(2);
+    expect(
+      rate("fact", "The player hopes to have a good time in Aetheria despite the tension."),
+    ).toBe(2);
+    expect(rate("fact", "The player is interested in Aetheria.")).toBe(2);
+    expect(rate("fact", "The player is looking for a new start.")).toBe(2);
+    expect(rate("preference", "The player prefers a city that fits their needs.")).toBe(2);
+  });
+
+  it("keeps what a friend would remember", () => {
+    for (const text of [
+      "The player has two dogs, Biscuit and Rex.",
+      "The player is a violinist.",
+      "The player lives in Yaoundé.",
+      "The player grew up in Yaoundé.",
+      "The player is considering relocating.",
+      "The player prefers working alone on cases.",
+    ]) {
+      expect(rate("fact", text)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("keeps a feeling about a person, and drops a plain mood", () => {
+    expect(rate("emotion", "The player is nervous about their daughter starting school.")).toBe(3);
+    expect(rate("emotion", "The player is hopeful about having a good time in Aetheria.")).toBe(2);
+  });
+});

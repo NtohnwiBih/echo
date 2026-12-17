@@ -128,6 +128,6 @@ Extraction eval: 13 conversations, prompt 5cd7094c from data/prompts/extract-sel
    found   nervous about the school start
 
 seed  recall   wrong extra dropped tooMany invalid secs
-1     17/25    2      9      23      1        0        385
+1     17/25    2      9      23      1        0        392
 
 wrong = traps fallen into. extra = grounded memories that match no expectation. dropped = ungrounded memories rejected before scoring. A difference smaller than the gap between seeds is noise.

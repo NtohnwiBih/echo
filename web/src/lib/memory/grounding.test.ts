@@ -40,6 +40,14 @@ describe("isGrounded", () => {
     expect(isGrounded(memory, player)).toBe(false);
     expect(isGrounded(memory, player, new Set(["Aetheria"]))).toBe(true);
   });
+  it("does not count a name that only appears inside another word", () => {
+    expect(isGrounded({ content: "The player's name is Toni." }, ["I am going out tonight"])).toBe(
+      false,
+    );
+  });
+  it("counts a name followed by an apostrophe", () => {
+    expect(isGrounded({ content: "The player's name is Toni." }, ["Toni's here"])).toBe(true);
+  });
 });
 
 describe("groundingProblem", () => {

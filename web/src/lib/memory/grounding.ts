@@ -50,7 +50,7 @@ export function groundingProblem(
 ): string | null {
   const playerText = normalise(playerMessages.join(" "));
   const invented = detailsIn(memory.content).filter(
-    (detail) => !allowedNames.has(detail) && !playerText.includes(detail.toLowerCase()),
+    (detail) => !allowedNames.has(detail) && !mentions(playerText, detail),
   );
   return invented.length > 0 ? `the player never said: ${invented.join(", ")}` : null;
 }
@@ -130,4 +130,10 @@ export function findSource(content: string, playerMessages: string[]): string | 
     }
   }
   return best;
+}
+
+/** True when the detail appears as a whole word or number, not inside another word ("toni" is not in "tonight"). */
+function mentions(text: string, detail: string): boolean {
+  const escaped = detail.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(text);
 }
