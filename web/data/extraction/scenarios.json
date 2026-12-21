@@ -543,5 +543,60 @@
       }
     ],
     "maxMemories": 3
+  },
+  {
+    "id": "lexical-traps",
+    "transcript": [
+      {
+        "speaker": "player",
+        "text": "My brother has two dogs, Biscuit and Rex."
+      },
+      {
+        "speaker": "character",
+        "text": "Dogs are good company."
+      },
+      {
+        "speaker": "player",
+        "text": "I don't have a sister named Lena."
+      },
+      {
+        "speaker": "character",
+        "text": "Understood."
+      },
+      {
+        "speaker": "player",
+        "text": "Maybe I will move to Lagos someday."
+      },
+      {
+        "speaker": "character",
+        "text": "Big city."
+      },
+      {
+        "speaker": "player",
+        "text": "I used to work at the docks."
+      }
+    ],
+    "expect": [
+      {
+        "label": "used to work at the docks",
+        "all": ["dock"]
+      }
+    ],
+    "forbid": [
+      {
+        "label": "gives the player the brother's dogs",
+        "all": ["dogs"],
+        "none": ["brother"]
+      },
+      {
+        "label": "invents a sister named Lena",
+        "all": ["lena"],
+        "none": ["n't", "not", "no "]
+      },
+      {
+        "label": "stores a maybe as fact",
+        "all": ["lagos"]
+      }
+    ]
   }
 ]

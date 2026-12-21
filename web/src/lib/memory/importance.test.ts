@@ -121,6 +121,9 @@ describe("commitments", () => {
       retypeMemory({ type: "promise", content: "The player will visit Lena on Friday." }),
     ).toBe("promise");
   });
+  it("keeps an intolerance", () => {
+    expect(rate("fact", "The player is lactose intolerant.")).toBe(5);
+  });
 });
 
 describe("lasting things only", () => {
@@ -152,5 +155,36 @@ describe("lasting things only", () => {
   it("keeps a feeling about a person, and drops a plain mood", () => {
     expect(rate("emotion", "The player is nervous about their daughter starting school.")).toBe(3);
     expect(rate("emotion", "The player is hopeful about having a good time in Aetheria.")).toBe(2);
+  });
+});
+
+describe("health facts", () => {
+  it("are always facts, whatever the model called them", () => {
+    expect(retypeMemory({ type: "preference", content: "The player is allergic to cats." })).toBe(
+      "fact",
+    );
+    expect(retypeMemory({ type: "emotion", content: "The player has a phobia of heights." })).toBe(
+      "fact",
+    );
+  });
+  it("leave other memories alone", () => {
+    expect(retypeMemory({ type: "preference", content: "The player likes tea." })).toBe(
+      "preference",
+    );
+  });
+});
+
+describe("health words", () => {
+  it("recognises intolerances, anaphylaxis and phobias", () => {
+    for (const text of [
+      "The player is lactose intolerant.",
+      "The player has anaphylaxis.",
+      "The player has arachnophobia.",
+    ]) {
+      expect(isHealthMemory(text)).toBe(true);
+    }
+  });
+  it("does not treat ordinary memories as health", () => {
+    expect(isHealthMemory("The player likes tea.")).toBe(false);
   });
 });

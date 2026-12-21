@@ -34,7 +34,8 @@
     "check:delete": "tsx scripts/account-delete-check.ts",
     "check:thread": "tsx scripts/thread-check.ts",
     "memory:explain": "tsx scripts/memory-explain.ts",
-    "check:migrations": "bash scripts/check-migrations.sh"
+    "check:migrations": "bash scripts/check-migrations.sh",
+    "check:fresh": "bash scripts/fresh-clone-check.sh"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

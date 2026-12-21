@@ -190,6 +190,23 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Decision:** a memory tool (memory:explain) shows what the model extracts and what each rule does with it on a real conversation, saving nothing. The extraction prompt and any new rule are chosen from that evidence and the eval, not by guessing.
 **Result:** (add the explain output and the eval summaries)
 
+## 038: What "important" looks like in a real chat (result)
+**Result:** with the lasting-only rule: eval found 14/24 (before 15/25), wrong 0 (before 2), extra 3 (before 7), too many 0 (before 1), 274 s (before 329 s). On a real chat the model extracted 9 memories and 1 was kept. The selective extraction prompt was not adopted (extra 9 against 7, 63 s slower).
+**Observation:** memory embeddings sharing the words "The player" and "Aetheria" score 0.88 to 0.89 even when unrelated, against 0.97 for a true duplicate, so word overlap does the duplicate work and the 0.9 threshold stays.
+**Stopping rule:** if three or more of the missing eval facts are category gaps, replace the pattern list with a judge calibrated on labelled memories.
+
+## 039: A README built from checked numbers, and a clean-clone check
+**Decision:** every figure in the README comes from the saved record, with its sample size and interval where one exists (14 to 17% on 36 replies is not compared with 42% on 12 held-out topics). A script clones the last commit and proves that it installs, type-checks, lints, passes its tests and builds an empty database.
+
+## 040: Obvious memories are accepted by code; the model judges only the rest
+**Evidence:** of the 10 facts the eval did not find, four were refused by the verifier although the player had stated them plainly ("I have two dogs, Biscuit and Rex" refused for "has two dogs named Biscuit and Rex"); one was dropped because a named friend carried no relationship word; the rest were never extracted. Every memory cost one model call of about 4 s.
+**Decision:** a deterministic check accepts a memory only when one sentence the player wrote contains every meaningful word, is a plain first-person statement, and has no negation, question, wish, uncertainty, future plan, "used to" or relayed speech unless the memory says it too, with no other person involved. It never rejects: everything else goes to the verifier. A memory naming a person or pet the player brought up counts as a lasting thing, because grounding already proved the player said the name. The eval gets a scenario built from the sentences the check must not be fooled by.
+**Result:** (add the eval tail, the MISSING list and the timing)
+
+## 041 (result): the "obvious yes" shortcut, without the unsound rule
+**Result:** eval found 18/25 (before the shortcut 14/24), wrong 0 (before 2), 252 s (before 274 s); the allergy is found; the Azure Gardens are dropped. The personal-name rule was removed because grounding only proves a word appears somewhere in the player's text, including in a question repeating something a character invented. A health fact is always a fact.
+**Open:** a friend's news is lost when the memory omits who the person is (ask the extractor to say how a person relates to the player); a feeling with no object is now dropped; the verifier rejects what a relative said, which is correct.
+
 ---
 
 ## Benchmarks

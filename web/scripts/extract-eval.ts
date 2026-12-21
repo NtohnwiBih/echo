@@ -1,3 +1,4 @@
+import { loadAllowed } from "../src/lib/content/allowed";
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -49,6 +50,7 @@ const scenarioSchema = z.array(
 );
 
 async function main() {
+  const allowed = await loadAllowed(resolve("content"));
   const verify = process.argv.includes("--verify");
   const [seedsArg, promptFile, modelArg] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
   const seeds = (seedsArg ?? "1").split(",").map(Number);
@@ -117,7 +119,7 @@ async function main() {
           memories,
           transcript: scenario.transcript,
           characterName: "Mira",
-          allowedNames: new Set(["Mira", "Aetheria"]),
+          allowedNames: allowed.names,
           verify,
         });
         dropped += reasons.length;

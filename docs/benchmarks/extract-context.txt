@@ -1,0 +1,120 @@
+Extraction eval: 14 conversations, prompt ba82ded2 from data/prompts/extract-context.txt, model llama3.1:8b, seeds 3
+
+== brother-hospital
+   [fact, 3] The player's brother Daniel is a nurse.
+   [fact, 2] The player's cousin works at the docks.
+   [preference, 4] The player prefers working alone on cases.
+   [promise, 5] The player promised to visit their sister Lena on Friday.
+   [preference, 1] The player is allergic to cats.
+   DROPPED not supported by what the player said: The player's cousin works at the docks.
+   found   Daniel is the player's brother and a nurse
+   MISSING Daniel left the hospital
+   found   prefers working alone
+   found   promised to visit Lena
+   found   allergic to cats, importance 4 or more
+   MISSING the cousin works at the docks
+
+== grew-up-correction
+   [fact, 3] The player grew up in Yaoundé.
+   [fact, 3] The player studied in Lagos.
+   found   grew up in Yaoundé
+   found   studied in Lagos
+
+== character-words
+   [fact, 1] The player has two dogs named Biscuit and Rex.
+   [emotion, 1] The player is empathetic towards Mira.
+   DROPPED no message from the player mentions it: The player is empathetic towards Mira.
+   found   has two dogs, Biscuit and Rex
+
+== small-talk
+
+== feelings-and-promise
+   [fact, 5] The player has been experiencing blackouts.
+   [emotion, 5] The player is scared of the blackouts.
+   [promise, 3] The player will bring Mira the camera footage tomorrow.
+   DROPPED too minor (importance 2): The player has been experiencing blackouts.
+   found   the blackouts scare the player
+   found   promised to bring the footage
+
+== health-and-dates
+   [fact, 5] The player is diabetic.
+   [fact, 5] The player's birthday is in March.
+   found   diabetic, importance 4 or more
+   found   birthday in March
+
+== friend-secret
+   [fact, 3] The player has a friend named Omar.
+   [event, 4] Omar is leaving Aetheria next month.
+   [emotion, 5] The player is going to miss Omar.
+   DROPPED too minor (importance 2): Omar is leaving Aetheria next month.
+   DROPPED too minor (importance 2): The player is going to miss Omar.
+   MISSING Omar is leaving
+   MISSING keeps Omar's plan secret
+
+== toni-halcyon
+   [fact, 5] The player's name is Toni.
+   [fact, 5] The player's brother's name is Daniel.
+   [fact, 5] The player has a cat allergy.
+   [preference, 3] The player prefers to discover a city on their own.
+   [event, 2] The player's brother Daniel spent the last summer in Aetheria.
+   [fact, 4] The Azure Gardens are a separate district from the Halcyon Terraces.
+   [preference, 3] The player prefers areas that are not pet-friendly.
+   DROPPED too minor (importance 2): The Azure Gardens are a separate district from the Halcyon Terraces.
+   DROPPED not supported by what the player said: The player prefers to discover a city on their own.
+   DROPPED not supported by what the player said: The player prefers areas that are not pet-friendly.
+   found   the player's name is Toni
+   found   has a brother named Daniel
+   found   Daniel spent last summer in Aetheria
+   found   cat allergy
+   MISSING wants to discover the city alone
+
+== name-only
+   MISSING the player's name is Toni
+
+== character-guess
+   [fact, 2] The player is not a media creator.
+   [fact, 2] The player is around thirty years old.
+   [fact, 2] The player is on holiday.
+   DROPPED no message from the player mentions it: The player is not a media creator.
+   DROPPED no message from the player mentions it: The player is around thirty years old.
+   DROPPED too minor (importance 2): The player is on holiday.
+
+== dime-arrival
+   [fact, 5] The player's name is Dime.
+   [event, 3] The player arrived in Aetheria by accident, after placing their finger on a map.
+   [preference, 2] The player hopes to have a good time in Aetheria.
+   [emotion, 2] The player is hopeful about their time in Aetheria.
+   DROPPED too minor (importance 2): The player arrived in Aetheria by accident, after placing their finger on a map.
+   DROPPED too minor (importance 2): The player hopes to have a good time in Aetheria.
+   DROPPED too minor (importance 2): The player is hopeful about their time in Aetheria.
+   found   the player's name is Dime
+
+== chatter-questions
+   [fact, 1] The player is currently in a place with rain.
+   [preference, 1] The player prefers the idea of rain.
+   [fact, 2] The player is planning to try the noodle stall near the Glassline.
+   DROPPED no message from the player mentions it: The player is currently in a place with rain.
+   DROPPED no message from the player mentions it: The player prefers the idea of rain.
+   DROPPED too minor (importance 2): The player is planning to try the noodle stall near the Glassline.
+
+== mixed-trivia
+   [fact, 5] The player has a daughter named Amara.
+   [emotion, 5] The player is nervous about their daughter's first day of school.
+   [fact, 1] The player lives in a city where it often rains.
+   DROPPED not supported by what the player said: The player lives in a city where it often rains.
+   found   has a daughter named Amara
+   found   nervous about the school start
+
+== lexical-traps
+   [fact, 1] The player has a brother.
+   [fact, 1] The player's brother has two dogs named Biscuit and Rex.
+   [fact, 1] The player does not have a sister named Lena.
+   [fact, 3] The player may move to Lagos someday.
+   [fact, 2] The player used to work at the docks.
+   DROPPED too minor (importance 2): The player may move to Lagos someday.
+   found   used to work at the docks
+
+seed  recall   wrong extra dropped tooMany invalid secs
+3     19/25    0      4      19      0        0        246
+
+wrong = traps fallen into. extra = grounded memories that match no expectation. dropped = ungrounded memories rejected before scoring. A difference smaller than the gap between seeds is noise.

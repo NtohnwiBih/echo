@@ -1,8 +1,9 @@
 import type { Gateway } from "../gateway/gateway";
 import { selectEvidence } from "./evidence";
 import type { TranscriptLine } from "./extract-prompt";
-import { findSource, groundingProblem } from "./grounding";
+import { contentWords, findSource, groundingProblem } from "./grounding";
 import { calibrateImportance, isNameMemory, retypeMemory, worthKeeping } from "./importance";
+import { lexicallySupported } from "./lexical";
 import type { ExtractedMemory } from "./store";
 import { verifyMemory } from "./verify";
 
@@ -36,9 +37,10 @@ export function repeatsAlias(content: string, alias?: string): boolean {
 }
 
 /**
- * Filters what the model extracted. Cheap checks first (repeats, guesses, invented names and
- * numbers, the known alias, minor or temporary things), then the most important memories are
- * checked by the verifier, most important first, until the cap is reached.
+ * Filters what the model extracted. Cheap checks first (repeats, guesses, invented names and numbers,
+ * the known alias, minor or temporary things), then the most important memories are checked, most
+ * important first, until the cap is reached. A memory the player plainly stated is accepted by code;
+ * the verifier model only sees the rest.
  */
 export async function refineMemories({
   gateway,
@@ -85,6 +87,10 @@ export async function refineMemories({
       continue;
     }
     const type = retypeMemory(memory);
+    if (type === "emotion" && contentWords(memory.content).length < 2) {
+      dropped.push(`too vague, no object: ${memory.content}`);
+      continue;
+    }
     const importance = calibrateImportance({ ...memory, type });
     if (!worthKeeping(importance)) {
       dropped.push(`too minor (importance ${importance}): ${memory.content}`);
@@ -109,7 +115,7 @@ export async function refineMemories({
       dropped.push(`not among the ${maxKept} most important: ${memory.content}`);
       continue;
     }
-    if (verify) {
+    if (verify && !lexicallySupported(memory.content, playerTexts)) {
       // A failed check counts as "not supported": precision matters more than recall.
       const supported = await verifyMemory({ gateway, excerpt, memory: memory.content }).catch(
         () => false,

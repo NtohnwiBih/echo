@@ -172,6 +172,71 @@ describe("refineMemories", () => {
     expect(kept).toEqual([]);
     expect(dropped[0]).toContain("too minor");
   });
+
+  it("does not ask the model when the player plainly said it in one sentence", async () => {
+    const { gateway, state } = fakeGateway(false);
+    const { kept } = await run(
+      gateway,
+      [memory("The player has two dogs named Biscuit and Rex.", 3)],
+      {
+        transcript: [{ speaker: "player", text: "I have two dogs, Biscuit and Rex." }],
+      },
+    );
+    expect(kept).toHaveLength(1);
+    expect(state.calls).toBe(0);
+  });
+
+  it("still asks the model when the sentence is about someone else", async () => {
+    const { gateway, state } = fakeGateway(false);
+    const { kept } = await run(
+      gateway,
+      [memory("The player has two dogs named Biscuit and Rex.", 3)],
+      {
+        transcript: [{ speaker: "player", text: "My brother has two dogs, Biscuit and Rex." }],
+      },
+    );
+    expect(kept).toEqual([]);
+    expect(state.calls).toBe(1);
+  });
+
+  it("stores an allergy as a fact even when the model called it a preference", async () => {
+    const { gateway } = fakeGateway(true);
+    const { kept } = await run(
+      gateway,
+      [memory("The player is allergic to cats.", 3, "preference")],
+      {
+        transcript: [
+          {
+            speaker: "player",
+            text: "I'm allergic to cats, so keep me away from the Whiskers cafe.",
+          },
+        ],
+      },
+    );
+    expect(kept[0]).toMatchObject({ type: "fact", importance: 5 });
+  });
+
+  it("drops a feeling with no object", async () => {
+    const { gateway, state } = fakeGateway(true);
+    const { kept, dropped } = await run(gateway, [memory("The player is scared.", 5, "emotion")], {
+      transcript: [{ speaker: "player", text: "The blackouts scare me." }],
+    });
+    expect(kept).toEqual([]);
+    expect(dropped[0]).toContain("too vague");
+    expect(state.calls).toBe(0);
+  });
+
+  it("keeps a feeling that says what it is about", async () => {
+    const { gateway } = fakeGateway(true);
+    const { kept } = await run(
+      gateway,
+      [memory("The player is afraid of heights.", 5, "emotion")],
+      {
+        transcript: [{ speaker: "player", text: "I am afraid of heights." }],
+      },
+    );
+    expect(kept).toHaveLength(1);
+  });
 });
 
 describe("dedupeBatch", () => {

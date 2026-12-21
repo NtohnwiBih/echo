@@ -1,7 +1,7 @@
 import type { MemoryType } from "./schema";
 
-const HEALTH =
-  /\b(?:allerg\w*|diabet\w*|asthma\w*|epilep\w*|pregnan\w*|medicat\w*|disabilit\w*|phobia)\b/i;
+export const HEALTH =
+  /\b(?:allerg\w*|anaphyla\w*|intoleran\w*|diabet\w*|asthma\w*|epilep\w*|pregnan\w*|medicat\w*|disabilit\w*|\w*phobia)\b/i;
 const FEAR = /\b(?:scared?|afraid|fear\w*|panic\w*|anxi\w*|terrif\w*|lonely|grie\w*)\b/i;
 const NAME = /\b(?:name is|named|called|name)\b/i;
 const FAMILY =
@@ -20,7 +20,7 @@ const LASTING_PREFERENCE =
 const VAGUE =
   /\b(?:fits? (?:their|your|my) needs|a good time|good fit|the little things|something|anything|everything|whatever)\b/i;
 const TEMPORARY =
-  /\b(?:new to|just arrived|arrived (?:today|this morning)|later|tonight|currently|right now|at the moment|newcomer|visiting|interested in finding|exploring|planning to|plans? to|going to meet|in the evening|this evening|this morning|today)\b/i;
+  /\b(?:new to|just arrived|arrived (?:today|this morning)|later|tonight|currently|right now|at the moment|newcomer|visiting|interested in finding|exploring|planning to|plans? to|going to meet|in the evening|this evening|this morning|today|(?:wants?|would like|going) to try)\b/i;
 
 /** Memories below this importance are not stored. */
 export const MIN_IMPORTANCE = 3;
@@ -90,5 +90,6 @@ function isCommitment(text: string): boolean {
 
 /** A memory typed as a promise needs a commitment in its words; without one it is a preference. */
 export function retypeMemory(memory: { type: MemoryType; content: string }): MemoryType {
+  if (HEALTH.test(memory.content)) return "fact"; // an allergy is not a preference
   return memory.type === "promise" && !isCommitment(memory.content) ? "preference" : memory.type;
 }
