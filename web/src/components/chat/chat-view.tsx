@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { parseSegments } from "@/lib/chat/segments";
-import type { UiMessage } from "@/lib/chat/state"; // NEW
+import type { UiMessage } from "@/lib/chat/state";
+import { ReportButton } from "./report-button"; // NEW
 import { useChat } from "./use-chat";
 
 type Props = {
@@ -12,8 +13,8 @@ type Props = {
   subtitle: string;
   opening: string;
   suggestions: string[];
-  thread: UiMessage[]; // NEW: the saved messages, oldest first
-  conversationId: string | null; // NEW: the conversation they belong to
+  thread: UiMessage[];
+  conversationId: string | null;
 };
 
 /** Shows spoken text normally and *actions* in grey italics. */
@@ -42,16 +43,15 @@ export function ChatView({
   thread,
   conversationId,
 }: Props) {
-  const { state, send, stop } = useChat({ character: slug, opening, thread, conversationId }); // NEW
+  const { state, send, stop } = useChat({ character: slug, opening, thread, conversationId });
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
-  const firstScroll = useRef(true); // NEW
+  const firstScroll = useRef(true);
   const busy = state.status !== "idle";
-  const hasPlayerMessage = state.messages.some((message) => message.role === "user"); // NEW
+  const hasPlayerMessage = state.messages.some((message) => message.role === "user");
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
-      // NEW: jump straight to the newest message when the page opens, instead of scrolling through the history
       behavior: firstScroll.current || state.status === "streaming" ? "auto" : "smooth",
       block: "end",
     });
@@ -75,6 +75,13 @@ export function ChatView({
     statusText = `${name} is thinking\u2026`;
   }
 
+  // NEW: a reply can be reported once it is finished and saved. The scripted opening is not in the database.
+  const reportable = (message: UiMessage, index: number) =>
+    message.role === "assistant" &&
+    message.id !== "opening" &&
+    message.text !== "" &&
+    !(index === state.messages.length - 1 && state.status === "streaming");
+
   return (
     <main className="mx-auto flex h-dvh max-w-3xl flex-col px-4">
       <header className="border-line flex items-center gap-3 border-b py-4">
@@ -94,11 +101,14 @@ export function ChatView({
       </header>
 
       <div role="log" aria-busy={busy} className="flex-1 space-y-6 overflow-y-auto py-6">
-        {state.messages.map((message) =>
+        {state.messages.map((message, index) =>
           message.role === "assistant" ? (
-            <p key={message.id} className="font-display max-w-[40rem] text-xl leading-relaxed">
-              <Segments text={message.text} />
-            </p>
+            <div key={message.id} className="max-w-[40rem]">
+              <p className="font-display text-xl leading-relaxed">
+                <Segments text={message.text} />
+              </p>
+              {reportable(message, index) && <ReportButton messageId={message.id} />}
+            </div>
           ) : (
             <p
               key={message.id}
@@ -122,21 +132,20 @@ export function ChatView({
       </div>
 
       <div className="pb-4">
-        {!busy &&
-          !hasPlayerMessage && ( // NEW: the suggestion chips are for a first message only
-            <div className="mb-3 flex flex-wrap gap-2">
-              {suggestions.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  onClick={() => submit(suggestion)}
-                  className="border-line text-muted hover:border-accent/60 hover:text-text rounded-full border px-3 py-1.5 text-sm"
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          )}
+        {!busy && !hasPlayerMessage && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => submit(suggestion)}
+                className="border-line text-muted hover:border-accent/60 hover:text-text rounded-full border px-3 py-1.5 text-sm"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
         <form
           onSubmit={(event) => {
             event.preventDefault();

@@ -35,7 +35,9 @@
     "check:thread": "tsx scripts/thread-check.ts",
     "memory:explain": "tsx scripts/memory-explain.ts",
     "check:migrations": "bash scripts/check-migrations.sh",
-    "check:fresh": "bash scripts/fresh-clone-check.sh"
+    "check:fresh": "bash scripts/fresh-clone-check.sh",
+    "check:report": "tsx scripts/report-check.ts",
+    "reports": "tsx scripts/reports-list.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

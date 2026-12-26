@@ -65,6 +65,12 @@ export default function DataPage() {
           how a character finds it later. It is deleted with the memory.
         </p>
       </Section>
+      <Section title="Reports you send">
+        <p>
+          If you report a reply, Echo keeps the reply, the reason you chose and your note, so the
+          person who runs Echo can review it. Reports are deleted with your account.
+        </p>
+      </Section>
       <Section title="Technical logs">
         <p>
           For each reply: which model answered, how long it took, how many tokens it used, and which

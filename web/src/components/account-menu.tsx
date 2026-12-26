@@ -32,6 +32,9 @@ export async function AccountMenu() {
           {profile ? `@${profile.alias}` : "Finish setting up"}
           <span className="block truncate text-xs text-white/40">{user.email}</span>
         </p>
+        <Link href="/enter" className="block rounded-lg px-3 py-2 text-white/80 hover:bg-white/5">
+          Replay the opening
+        </Link>
         <form action={signOutAction}>
           <button
             type="submit"

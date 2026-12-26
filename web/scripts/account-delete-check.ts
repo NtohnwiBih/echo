@@ -6,16 +6,18 @@ const [A, B] = ["delete-test-a", "delete-test-b"];
 
 /** Everything one person owns, counted. */
 async function counts(userId: string) {
-  const [user, profile, sessions, accounts, conversations, messages, memories] = await Promise.all([
-    prisma.user.count({ where: { id: userId } }),
-    prisma.profile.count({ where: { userId } }),
-    prisma.session.count({ where: { userId } }),
-    prisma.account.count({ where: { userId } }),
-    prisma.conversation.count({ where: { userId } }),
-    prisma.message.count({ where: { conversation: { userId } } }),
-    prisma.memory.count({ where: { userId } }),
-  ]);
-  return { user, profile, sessions, accounts, conversations, messages, memories };
+  const [user, profile, sessions, accounts, conversations, messages, memories, reports] =
+    await Promise.all([
+      prisma.user.count({ where: { id: userId } }),
+      prisma.profile.count({ where: { userId } }),
+      prisma.session.count({ where: { userId } }),
+      prisma.account.count({ where: { userId } }),
+      prisma.conversation.count({ where: { userId } }),
+      prisma.message.count({ where: { conversation: { userId } } }),
+      prisma.memory.count({ where: { userId } }),
+      prisma.report.count({ where: { userId } }),
+    ]);
+  return { user, profile, sessions, accounts, conversations, messages, memories, reports };
 }
 
 async function seed(userId: string, characterId: string) {
@@ -53,7 +55,7 @@ async function seed(userId: string, characterId: string) {
   const first = await prisma.message.create({
     data: { conversationId: conversation.id, role: "USER", content: "hello" },
   });
-  await prisma.message.create({
+  const reply = await prisma.message.create({
     data: { conversationId: conversation.id, role: "ASSISTANT", content: "hi" },
   });
   await prisma.memory.create({
@@ -66,6 +68,9 @@ async function seed(userId: string, characterId: string) {
       extractPromptVersion: 0,
       embedModel: "test",
     },
+  });
+  await prisma.report.create({
+    data: { userId, messageId: reply.id, reason: "other", note: "test" },
   });
   await prisma.modelCall.create({
     data: { task: "chat", model: "delete-test-model", totalMs: 1, messageId: first.id },
@@ -127,7 +132,7 @@ async function main(): Promise<number> {
     // A new table that holds a userId must be added to the deletion, or it would leak data.
     const tables = await prisma.$queryRaw<{ table_name: string }[]>`
       SELECT table_name FROM information_schema.columns WHERE column_name = 'userId' AND table_schema = 'public'`;
-    const handled = new Set(["Conversation", "Memory", "Profile", "Session", "Account"]);
+    const handled = new Set(["Conversation", "Memory", "Profile", "Session", "Account", "Report"]);
     const forgotten = tables.map((t) => t.table_name).filter((name) => !handled.has(name));
     check(
       "every table that holds a userId is covered by the deletion",

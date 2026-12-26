@@ -58,7 +58,8 @@ export function ProviderButtons({ prefix, layout }: { prefix: string; layout: "r
         errorCallbackURL: "/sign-in",
       });
       if (result?.error) throw new Error(result.error.message);
-    } catch {
+    } catch (err) {
+      console.error("Sign-in failed:", err);
       setBusy(null);
       setError("We could not start sign-in. Please try again.");
     }

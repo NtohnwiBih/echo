@@ -28,7 +28,7 @@ export async function completeProfileAction(
 
   const user = await getUser();
   if (!user) redirect("/sign-in");
-  if (await prisma.profile.findUnique({ where: { userId: user.id } })) redirect("/");
+  if (await prisma.profile.findUnique({ where: { userId: user.id } })) redirect("/enter");
 
   const aliasProblem = validateAlias(alias);
   if (aliasProblem) return { attempt, step: 2, error: aliasProblem, alias, birthDate };
@@ -60,5 +60,5 @@ export async function completeProfileAction(
     }
     throw error;
   }
-  redirect("/"); // outside the try: redirect works by throwing
+  redirect("/enter"); // outside the try: redirect works by throwing
 }

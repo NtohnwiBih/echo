@@ -23,3 +23,82 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* The opening (/enter). Only transform and opacity move. */
+@keyframes opening-push {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+.opening-push {
+  animation: opening-push 40s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes opening-rain {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 240px, 0);
+  } /* exactly one tile, so the loop is seamless */
+}
+.opening-rain {
+  position: absolute;
+  top: -240px;
+  bottom: 0;
+  left: -10%;
+  right: -10%;
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg stroke='%23bfe9ee' stroke-width='1.2' stroke-linecap='round' fill='none'%3E%3Cpath d='M20 12 L16 62'/%3E%3Cpath d='M72 122 L68 172'/%3E%3Cpath d='M112 42 L108 82'/%3E%3Cpath d='M164 152 L160 217'/%3E%3Cpath d='M204 72 L200 127'/%3E%3Cpath d='M46 192 L42 232'/%3E%3Cpath d='M138 12 L134 52'/%3E%3Cpath d='M92 202 L88 236'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  animation: opening-rain 0.9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes opening-fog {
+  from {
+    transform: translate3d(-6%, 0, 0);
+  }
+  to {
+    transform: translate3d(6%, 0, 0);
+  }
+}
+.opening-fog {
+  position: absolute;
+  inset: -10% -20%;
+  background:
+    radial-gradient(40% 30% at 30% 70%, rgba(150, 200, 210, 0.18), transparent),
+    radial-gradient(35% 25% at 75% 60%, rgba(150, 200, 210, 0.14), transparent);
+  animation: opening-fog 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes opening-line-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes opening-line-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* 1.2s in = FADE_IN, 0.9s out = a little under FADE_OUT. --in and --out are set per line by the component. */
+.opening-line {
+  opacity: 0;
+  animation:
+    opening-line-in 1.2s ease-out var(--in, 0s) forwards,
+    opening-line-out 0.9s ease-in var(--out, 99s) forwards;
+}

@@ -18,6 +18,7 @@ export async function deleteAccount(prisma: PrismaClient, userId: string): Promi
       data: { messageId: null },
     });
 
+    await tx.report.deleteMany({ where: { userId } });
     const messages = await tx.message.deleteMany({ where: { conversation: { userId } } });
     const conversations = await tx.conversation.deleteMany({ where: { userId } });
     const memories = await tx.memory.deleteMany({ where: { userId } });

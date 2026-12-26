@@ -207,6 +207,10 @@ Format for each entry: **Context → Options → Decision → Evidence → Revis
 **Result:** eval found 18/25 (before the shortcut 14/24), wrong 0 (before 2), 252 s (before 274 s); the allergy is found; the Azure Gardens are dropped. The personal-name rule was removed because grounding only proves a word appears somewhere in the player's text, including in a question repeating something a character invented. A health fact is always a fact.
 **Open:** a friend's news is lost when the memory omits who the person is (ask the extractor to say how a person relates to the player); a feeling with no object is now dropped; the verifier rejects what a relative said, which is correct.
 
+## 042: A report button on every reply
+**Decision:** a player can report any finished reply in their own conversation with one of five reasons and an optional note (required for "something else"), once per reply, up to 20 a day. The checks live in one function that a script tests against real rows, including that another player cannot report this player's replies. Reports are deleted with the account, and the deletion check now fails if a table holding a userId is not covered. The owner reads reports with a script that shows the reply and the question before it, but not who sent it.
+**Next:** a notice before the first chat, then a response for someone in crisis, which gets its own eval.
+
 ---
 
 ## Benchmarks
